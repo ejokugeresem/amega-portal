@@ -1,0 +1,24 @@
+{
+  "name": "AMEGA HIGH SCHOOL",
+  "short_name": "AMEGA PORTAL",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e3a8a",
+  "description": "AMEGA HIGH SCHOOL - Marks, Class Lists, Pay Code",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
