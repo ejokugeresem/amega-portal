@@ -1,4 +1,4 @@
-</html><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -157,8 +157,15 @@ td input{margin:0;padding:7px;font-size:14px}
   </select>
   <label>Term</label><select id="gTerm" onchange="onGlobalChange()"></select>
   <div id="mockTitleBox" class="hidden">
-    <label>S.4 Term / Exam Title (Open - Admin or Class Teacher Decides, e.g. MOCK SET 1, END OF TERM, PRE MOCK)</label>
-    <input id="mockTitle" placeholder="e.g. MOCK SET 1, END OF TERM, PRE MOCK" oninput="saveMockTitle()">
+    <div id="s4CustomCreatorBox" class="hidden" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-top:6px">
+      <label style="margin-top:0">Add Custom S.4 Term / Mock Exam Option (Admin or S.4 Class Teacher Only — Saved for Future Selection)</label>
+      <div class="pair-row">
+        <input id="mockTitle" style="margin:0;flex:2;min-width:180px" placeholder="e.g. MOCK SET 4, PRE MOCK, END OF TERM" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomS4Term();}">
+        <button type="button" id="addCustomS4TermBtn" class="btn purple inline-btn" style="padding:11px 16px" onclick="addCustomS4Term()">+ SAVE TO TERM LIST</button>
+      </div>
+      <div id="s4CustomTermsList" style="margin-top:6px;font-size:12.5px"></div>
+    </div>
+    <p id="s4TermHelperNote" style="font-size:12.5px;color:#475569;margin:6px 0 0">Select any S.4 term or saved mock exam from the Term dropdown above.</p>
   </div>
 </div>
 <!-- ===== ADMIN & SUPER ADMIN DASHBOARD ===== -->
@@ -678,36 +685,134 @@ function payKeyForClass(cls){return safeK(document.getElementById('gYear').value
 function photoKey(){return safeK(document.getElementById('gYear').value)+'|'+safeK(document.getElementById('gClass').value)+'|photos';}
 function photoKeyForClass(cls){return safeK(document.getElementById('gYear').value)+'|'+safeK(cls)+'|photos';}
 function currentYear(){return new Date().getFullYear().toString();}
+function canManageS4Terms(){
+  if(isAnyAdminRole())return true;
+  if(CURRENT_TEACHER&&getAllocatedClassForTeacher(CURRENT_TEACHER)==='S.4')return true;
+  return false;
+}
+function customS4TermsKeyForYear(yr){
+  return safeK(yr||document.getElementById('gYear').value||currentYear())+'|S_4|customTerms';
+}
+function normalizeCustomS4TermLabel(raw){
+  var s=String(raw===undefined||raw===null?'':raw).replace(/\s+/g,' ').trim().toUpperCase();
+  if(!s||s==='CUSTOM / OPEN TERM')return '';
+  return s.slice(0,50);
+}
+function getCustomS4TermsForYear(yr){
+  var k=customS4TermsKeyForYear(yr);
+  var raw=DB[k];
+  if(!Array.isArray(raw))raw=[];
+  var out=[];
+  raw.forEach(function(item){
+    var clean=normalizeCustomS4TermLabel(item);
+    if(clean&&TERMS_S4.indexOf(clean)<0&&out.indexOf(clean)<0)out.push(clean);
+  });
+  return out;
+}
+function getS4TermOptionsForYear(yr){
+  var base=TERMS_S4.filter(function(x){return x!=='CUSTOM / OPEN TERM';});
+  var custom=getCustomS4TermsForYear(yr);
+  var combined=base.concat(custom);
+  var seen={};
+  return combined.filter(function(item){
+    if(seen[item])return false;
+    seen[item]=true;
+    return true;
+  });
+}
+function getTermsForClass(cls,yr){
+  if(cls==='S.4')return getS4TermOptionsForYear(yr);
+  return TERMS_123.slice();
+}
+function getActiveTermForClass(cls,yr){
+  var gt=document.getElementById('gTerm');
+  var list=getTermsForClass(cls,yr);
+  var val=gt?gt.value:'';
+  if(val&&list.indexOf(val)>=0)return val;
+  return list[0]||'';
+}
 function getDisplayTerm(){
-  var t=document.getElementById('gTerm').value;
-  var c=document.getElementById('gClass').value;
-  var mtEl=document.getElementById('mockTitle');
-  var custom=mtEl?mtEl.value.trim():'';
-  if(c==='S.4'){
-    if(t==='CUSTOM / OPEN TERM')return custom||'S.4 TERM';
-    if(custom&&(t.indexOf('MOCK')>=0||t.indexOf('UNEB')>=0||t.indexOf('PRE MOCK')>=0||t.indexOf('END OF TERM')>=0))return custom;
+  var cls=document.getElementById('gClass').value;
+  var yr=document.getElementById('gYear').value;
+  var t=getActiveTermForClass(cls,yr);
+  return t||(cls==='S.4'?'S.4 TERM':'');
+}
+function addCustomS4Term(){
+  if(!canManageS4Terms()){
+    return showToast('Only Admin or the S.4 Class Teacher can add custom S.4 terms/mocks.','err');
   }
-  return t;
+  var inp=document.getElementById('mockTitle');
+  var clean=normalizeCustomS4TermLabel(inp?inp.value:'');
+  if(!clean){
+    return showToast('Enter a term or mock exam name (e.g. MOCK SET 4, PRE MOCK).','err');
+  }
+  var yr=document.getElementById('gYear').value||currentYear();
+  var k=customS4TermsKeyForYear(yr);
+  var existing=getCustomS4TermsForYear(yr);
+  var isNew=false;
+  if(TERMS_S4.indexOf(clean)<0&&existing.indexOf(clean)<0){
+    existing.push(clean);
+    DB[k]=existing;
+    saveDBPath(k,existing);
+    recordAudit('Added Custom S.4 Term/Mock',clean+' ('+yr+')');
+    isNew=true;
+  }
+  if(inp)inp.value='';
+  populateTermDropdown(clean);
+  try{localStorage.setItem('AMEGA_SETUP',JSON.stringify({y:document.getElementById('gYear').value,c:document.getElementById('gClass').value,t:document.getElementById('gTerm').value}));}catch(e){}
+  updateMockTitleBox();
+  showToast(isNew?('"'+clean+'" saved and added to S.4 Term list.'):('"'+clean+'" selected in S.4 Term list.'),'ok');
 }
-function saveMockTitle(){
-  var val=document.getElementById('mockTitle').value;
-  try{localStorage.setItem('AMEGA_MOCK_'+key(),val);}catch(e){}
-  updateLabels();
-  if(!document.getElementById('adminDash').classList.contains('hidden'))renderAdmin();
-  if(!document.getElementById('teacherDash').classList.contains('hidden'))renderTeacher();
+function deleteCustomS4Term(termLabel){
+  if(!canManageS4Terms()){
+    return showToast('Only Admin or the S.4 Class Teacher can remove custom S.4 terms/mocks.','err');
+  }
+  var target=normalizeCustomS4TermLabel(termLabel);
+  if(!target)return;
+  if(!confirm('Remove "'+target+'" from the S.4 selectable term list? (Existing saved marks remain in database history.)'))return;
+  var yr=document.getElementById('gYear').value||currentYear();
+  var k=customS4TermsKeyForYear(yr);
+  var updated=getCustomS4TermsForYear(yr).filter(function(item){return item!==target;});
+  DB[k]=updated;
+  saveDBPath(k,updated);
+  recordAudit('Removed Custom S.4 Term/Mock',target+' ('+yr+')');
+  var preferred=document.getElementById('gTerm').value===target?TERMS_S4[1]:document.getElementById('gTerm').value;
+  populateTermDropdown(preferred);
+  try{localStorage.setItem('AMEGA_SETUP',JSON.stringify({y:document.getElementById('gYear').value,c:document.getElementById('gClass').value,t:document.getElementById('gTerm').value}));}catch(e){}
+  updateMockTitleBox();
+  showToast('"'+target+'" removed from S.4 Term list.','ok');
 }
-function loadMockTitle(){
-  var v='';
-  try{v=localStorage.getItem('AMEGA_MOCK_'+key())||'';}catch(e){}
-  var t=document.getElementById('gTerm').value;
-  document.getElementById('mockTitle').value=v||(t==='CUSTOM / OPEN TERM'?'':t);
+function renderCustomS4TermsList(){
+  var listEl=document.getElementById('s4CustomTermsList');
+  if(!listEl)return;
+  var yr=document.getElementById('gYear').value||currentYear();
+  var customs=getCustomS4TermsForYear(yr);
+  if(!customs.length){
+    listEl.innerHTML='<span style="color:#64748b">No custom S.4 terms/mocks added for '+escHtml(yr)+' yet. Type one above and tap + SAVE TO TERM LIST.</span>';
+    return;
+  }
+  listEl.innerHTML='<b>Saved Custom S.4 Terms/Mocks ('+escHtml(yr)+'):</b> '+customs.map(function(item){
+    var safe=item.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return '<span class="pair-tag">'+escHtml(item)+' <span class="del" onclick="deleteCustomS4Term(\''+safe+'\')">×</span></span>';
+  }).join(' ');
 }
 function updateMockTitleBox(){
-  var t=document.getElementById('gTerm').value;
   var c=document.getElementById('gClass').value;
   var showBox=(c==='S.4');
-  document.getElementById('mockTitleBox').classList.toggle('hidden',!showBox);
-  if(showBox)loadMockTitle();
+  var box=document.getElementById('mockTitleBox');
+  if(box)box.classList.toggle('hidden',!showBox);
+  if(showBox){
+    var canManage=canManageS4Terms();
+    var creator=document.getElementById('s4CustomCreatorBox');
+    var note=document.getElementById('s4TermHelperNote');
+    if(creator)creator.classList.toggle('hidden',!canManage);
+    if(note){
+      note.innerText=canManage
+        ? 'Add any custom S.4 exam/term above; once saved, it stays selectable in the Term dropdown for all teachers and future sessions.'
+        : 'Only Admin or the S.4 Class Teacher can add custom S.4 terms/mocks. Pick any available S.4 term or saved mock from the Term dropdown above.';
+    }
+    if(canManage)renderCustomS4TermsList();
+  }
   updateLabels();
   updateMarkLockUI();
   if(!document.getElementById('adminDash').classList.contains('hidden'))renderAdmin();
@@ -718,13 +823,45 @@ function updateLabels(){
   var els=document.querySelectorAll('.setupLabel');
   for(var i=0;i<els.length;i++)els[i].innerText=document.getElementById('gYear').value+' '+document.getElementById('gClass').value+' '+disp;
   var am=document.getElementById('adminMockLabel');
-  if(am)am.innerText=document.getElementById('gClass').value==='S.4'?'S.4 Term / Exam: '+disp:'';
+  if(am)am.innerText=document.getElementById('gClass').value==='S.4'?'Active S.4 Term / Exam: '+disp:'';
   var tm=document.getElementById('teacherMockLabel');
-  if(tm)tm.innerText=document.getElementById('gClass').value==='S.4'?'S.4 Term / Exam: '+disp:'';
+  if(tm)tm.innerText=document.getElementById('gClass').value==='S.4'?'Active S.4 Term / Exam: '+disp:'';
 }
-function updateTerms(){var c=document.getElementById('gClass').value;var t=c==='S.4'?TERMS_S4:TERMS_123;var gt=document.getElementById('gTerm');var old=gt.value;gt.innerHTML=t.map(function(x){return '<option>'+x+'</option>';}).join('');if(t.indexOf(old)>=0)gt.value=old;updateMockTitleBox();if(!document.getElementById('adminDash').classList.contains('hidden'))renderAdmin();if(CURRENT_TEACHER&&!document.getElementById('teacherDash').classList.contains('hidden')){var ok=checkTeacherClass();if(ok)renderTeacher();else{document.getElementById('markArea').innerHTML='<p style="color:red;font-weight:bold;text-align:center">BLOCKED - Change Class above to '+teacherAllClasses(CURRENT_TEACHER).join(', ')+'</p>';renderClassTeacherWorkspace();}}}
-function onGlobalChange(){if((DIRTY_ADMIN_PAY||DIRTY_ADMIN_MARKS)&&!confirm('You have unsaved Admin changes. Switch Year/Class/Term anyway?'))return;DIRTY_ADMIN_PAY=false;DIRTY_ADMIN_MARKS=false;var b1=document.getElementById('payUnsavedBar');if(b1)b1.classList.add('hidden');var b2=document.getElementById('marksUnsavedBar');if(b2)b2.classList.add('hidden');saveSetup();}
-function saveSetup(){updateTerms();try{localStorage.setItem('AMEGA_SETUP',JSON.stringify({y:document.getElementById('gYear').value,c:document.getElementById('gClass').value,t:document.getElementById('gTerm').value}));}catch(e){}saveMockTitle();}
+function populateTermDropdown(preferredTerm){
+  var c=document.getElementById('gClass').value;
+  var yr=document.getElementById('gYear').value;
+  var t=getTermsForClass(c,yr);
+  var gt=document.getElementById('gTerm');
+  var candidate=preferredTerm||gt.value;
+  gt.innerHTML=t.map(function(x){return '<option value="'+escHtml(x)+'">'+escHtml(x)+'</option>';}).join('');
+  if(candidate&&t.indexOf(candidate)>=0)gt.value=candidate;
+  else if(t.length)gt.value=t[0];
+}
+function updateTerms(){
+  populateTermDropdown();
+  updateMockTitleBox();
+  if(!document.getElementById('adminDash').classList.contains('hidden'))renderAdmin();
+  if(CURRENT_TEACHER&&!document.getElementById('teacherDash').classList.contains('hidden')){
+    var ok=checkTeacherClass();
+    if(ok)renderTeacher();
+    else{
+      document.getElementById('markArea').innerHTML='<p style="color:red;font-weight:bold;text-align:center">BLOCKED - Change Class above to '+teacherAllClasses(CURRENT_TEACHER).join(', ')+'</p>';
+      renderClassTeacherWorkspace();
+    }
+  }
+}
+function onGlobalChange(){
+  if((DIRTY_ADMIN_PAY||DIRTY_ADMIN_MARKS)&&!confirm('You have unsaved Admin changes. Switch Year/Class/Term anyway?'))return;
+  DIRTY_ADMIN_PAY=false;
+  DIRTY_ADMIN_MARKS=false;
+  var b1=document.getElementById('payUnsavedBar');if(b1)b1.classList.add('hidden');
+  var b2=document.getElementById('marksUnsavedBar');if(b2)b2.classList.add('hidden');
+  saveSetup();
+}
+function saveSetup(){
+  updateTerms();
+  try{localStorage.setItem('AMEGA_SETUP',JSON.stringify({y:document.getElementById('gYear').value,c:document.getElementById('gClass').value,t:document.getElementById('gTerm').value}));}catch(e){}
+}
 function show(id){
   var arr=['authGate','adminDash','teacherDash'];
   for(var i=0;i<arr.length;i++)document.getElementById(arr[i]).classList.add('hidden');
@@ -990,8 +1127,8 @@ function checkTeacherClass(){
   if(wel)wel.innerText='Welcome, '+CURRENT_TEACHER.name+' ('+(CURRENT_USER&&CURRENT_USER.email?CURRENT_USER.email:'')+')';
   return allowed;
 }
-function termType(){var t=document.getElementById('gTerm').value;var c=document.getElementById('gClass').value;if(c==='S.4'){if(t.indexOf('MOCK')>=0||t.indexOf('PRE MOCK')>=0||t.indexOf('UNEB')>=0||t.indexOf('END OF TERM')>=0||t==='CUSTOM / OPEN TERM')return 'S4_100';if(t.indexOf('MID')>=0)return 'SINGLE_20';return 'S4_100';}else{if(t.indexOf('MID')>=0)return 'SINGLE_20';if(t.indexOf('END OF TERM')>=0)return 'EOT_20_80';return 'SINGLE_20';}}
-function termTypeForClass(cls){var t=document.getElementById('gTerm').value;if(cls==='S.4'){if(t.indexOf('MOCK')>=0||t.indexOf('PRE MOCK')>=0||t.indexOf('UNEB')>=0||t.indexOf('END OF TERM')>=0||t==='CUSTOM / OPEN TERM')return 'S4_100';if(t.indexOf('MID')>=0)return 'SINGLE_20';return 'S4_100';}else{if(t.indexOf('MID')>=0)return 'SINGLE_20';if(t.indexOf('END OF TERM')>=0)return 'EOT_20_80';return 'SINGLE_20';}}
+function termTypeForClass(cls){var t=document.getElementById('gTerm').value;if(cls==='S.4'){if(t.indexOf('MID')>=0)return 'SINGLE_20';return 'S4_100';}else{if(t.indexOf('MID')>=0)return 'SINGLE_20';if(t.indexOf('END OF TERM')>=0)return 'EOT_20_80';return 'SINGLE_20';}}
+function termType(){return termTypeForClass(document.getElementById('gClass').value);}
 function totalForClass(cls,name,subj){
   var marks=DB[keyForClass(cls)+'|'+subj+'|marks']||{};
   var m=marks[name]||{};
@@ -1771,12 +1908,8 @@ function buildReportHTMLForClass(cls,sel,ranksMap,beginsVal,endsVal){
   var ranks=ranksMap||getClassRankings(cls);
   var pos=ranks[sel]||1;
   var snoStr='AHS/'+cls+'/'+String(pos).padStart(3,'0');
-  var term=document.getElementById('gTerm').value;
-  if(cls==='S.4'){
-    var cMock='';try{cMock=localStorage.getItem('AMEGA_MOCK_'+keyForClass(cls))||'';}catch(e){}
-    if(cMock.trim())term=cMock.trim();
-    else if(term==='CUSTOM / OPEN TERM')term='S.4 TERM';
-  }
+  var term=document.getElementById('gTerm').value||'';
+  if(cls==='S.4'&&(!term||term==='CUSTOM / OPEN TERM'))term='S.4 TERM';
   var yr=document.getElementById('gYear').value;
   var title=cls+' '+term+' ASSESSMENT REPORT CARD-'+yr;
   var rows='';
@@ -2447,10 +2580,13 @@ function purgeOldYearFromDB(){
   if(inp)inp.value='';
 }
 var savedSetup=null;try{savedSetup=JSON.parse(localStorage.getItem('AMEGA_SETUP')||'null');}catch(e){}
-if(savedSetup){document.getElementById('gYear').value=savedSetup.y;document.getElementById('gClass').value=savedSetup.c;}
+if(savedSetup){
+  if(savedSetup.y)document.getElementById('gYear').value=savedSetup.y;
+  if(savedSetup.c)document.getElementById('gClass').value=savedSetup.c;
+}
 if(!document.getElementById('gYear').value)document.getElementById('gYear').value=currentYear();
-updateTerms();
-if(savedSetup&&savedSetup.t){var gt=document.getElementById('gTerm');for(var i=0;i<gt.options.length;i++){if(gt.options[i].value===savedSetup.t){gt.value=savedSetup.t;updateMockTitleBox();break;}}}
+populateTermDropdown(savedSetup&&savedSetup.t?savedSetup.t:'');
+updateMockTitleBox();
 document.getElementById('testBtn').innerText='🔒 Auth Gate Ready';
 var firebaseConfig={
   apiKey:"AIzaSyDXTAVtNBAslub8A5RK3yIf8GzWO3wffuA",
@@ -2522,6 +2658,8 @@ function loadCloudAfterSignIn(user){
         applyCloudSnapshot(s.val());
         var ae=document.activeElement;
         if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'))return;
+        populateTermDropdown();
+        updateMockTitleBox();
         if(!document.getElementById('adminDash').classList.contains('hidden'))renderAdmin();
         if(!document.getElementById('teacherDash').classList.contains('hidden'))renderTeacher();
       });
