@@ -83,6 +83,9 @@ td input{margin:0;padding:7px;font-size:14px}
 .sum-box h4{margin:0 0 6px;font-size:13px;color:#1e3a8a;text-align:center;border-bottom:1px solid #cbd5e1;padding-bottom:4px}
 .sum-line{font-size:11.5px;padding:2px 0;border-bottom:1px dashed #e2e8f0}
 .sum-sign-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;font-size:12px}
+.gen-perf-wrap{margin-top:14px;padding-top:10px;border-top:2px solid #1e3a8a}
+.gen-perf-tbl th,.gen-perf-tbl td{padding:4px 5px;font-size:11px;text-align:center}
+.gen-perf-tbl td.stu-col{text-align:left;font-weight:bold;white-space:nowrap}
 @page{size:A4 portrait;margin:0}
 .rc{width:210mm;height:295.5mm;padding:4mm 6mm;box-sizing:border-box;overflow:hidden;background:#fff}
 .rc:not(:last-child){page-break-after:always;break-after:page}
@@ -101,6 +104,8 @@ td input{margin:0;padding:7px;font-size:14px}
   #printArea>table{width:100%}
   #printArea>table th,#printArea>table td{border:1px solid #000;padding:5px;text-align:left;font-size:12px}
   #printArea .sum-sheet table th,#printArea .sum-sheet table td{border:1px solid #475569;padding:3px 4px;font-size:10px;text-align:center}
+  #printArea .sum-sheet .gen-perf-tbl th,#printArea .sum-sheet .gen-perf-tbl td{border:1px solid #475569;padding:2px 3px;font-size:8.5px;text-align:center}
+  #printArea .sum-sheet .gen-perf-tbl td.stu-col{text-align:left}
   #printArea .sum-sheet .sum-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   #printArea .sum-sheet .sum-sign-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   #printArea .rc table{margin-left:auto;margin-right:auto}
@@ -127,7 +132,6 @@ td input{margin:0;padding:7px;font-size:14px}
   </div>
   <div id="testBtn" style="margin-top:4px;font-size:12px;color:#dbeafe">Loading security gate...</div>
 </div>
-
 <!-- ===== MANDATORY FIREBASE SIGN-IN GATE ===== -->
 <div id="authGate" class="card">
   <h3>🔐 AMEGA SECURE SIGN-IN</h3>
@@ -141,7 +145,6 @@ td input{margin:0;padding:7px;font-size:14px}
   <button id="installAppBtn" class="btn purple hidden" onclick="installPWA()">📲 INSTALL APP ON THIS PHONE</button>
   <p style="font-size:12.5px;color:#64748b;text-align:center;margin-top:12px">Protected by Firebase Authentication &amp; Role Rules. Sessions auto-lock after 20 minutes of inactivity.</p>
 </div>
-
 <div id="setupBlock" class="card hidden" style="border:2px solid #1e3a8a">
   <h3 style="text-align:center">Select Year / Class / Term</h3>
   <label>Year</label><input id="gYear" value="" onchange="onGlobalChange()">
@@ -151,11 +154,10 @@ td input{margin:0;padding:7px;font-size:14px}
   </select>
   <label>Term</label><select id="gTerm" onchange="onGlobalChange()"></select>
   <div id="mockTitleBox" class="hidden">
-    <label>Mock Title - Admin Decides</label>
-    <input id="mockTitle" placeholder="e.g. MOCK SET ONE - AMEGA" oninput="saveMockTitle()">
+    <label>S.4 Term / Exam Title (Open - Admin or Class Teacher Decides, e.g. MOCK SET 1, END OF TERM, PRE MOCK)</label>
+    <input id="mockTitle" placeholder="e.g. MOCK SET 1, END OF TERM, PRE MOCK" oninput="saveMockTitle()">
   </div>
 </div>
-
 <!-- ===== ADMIN & SUPER ADMIN DASHBOARD ===== -->
 <div id="adminDash" class="card hidden">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
@@ -170,7 +172,6 @@ td input{margin:0;padding:7px;font-size:14px}
     <a id="navSuperAdmin" class="hidden" href="#secSuperAdmin" style="background:#f5f3ff;border-color:#c4b5fd;color:#6d28d9">Super Admin</a>
     <a href="#secTracker">Tracker &amp; Lock</a><a href="#secBroad">Broad Sheet</a><a href="#secPeople">Teachers &amp; Students</a><a href="#secPay">Pay &amp; Marks</a><a href="#secNotice">Notices</a><a href="#secReport">Report Cards &amp; Summary</a><a href="#secAudit">Audit Log</a><a href="#secBackup">Backup</a>
   </div>
-
   <!-- ===== SUPER ADMIN ONLY PANEL ===== -->
   <div class="section hidden" id="secSuperAdmin" style="border-color:#7c3aed">
     <h3>👑 SUPER ADMIN — Manage School Admins &amp; Security UID</h3>
@@ -187,7 +188,6 @@ td input{margin:0;padding:7px;font-size:14px}
     <button type="button" class="btn purple" id="createAdminBtn" onclick="createSubAdmin()">+ CREATE &amp; AUTHORIZE ADMIN</button>
     <div id="subAdminList" style="margin-top:10px"></div>
   </div>
-
   <div class="section" id="secTracker">
     <h3>📊 RESULT SUBMISSION TRACKER &amp; MARK LOCK</h3>
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
@@ -296,7 +296,7 @@ td input{margin:0;padding:7px;font-size:14px}
   </div>
   <div class="section" id="secReport">
     <h3>📄 Report Cards &amp; Summary of Results</h3>
-    <p style="font-size:13px;color:#475569">Class Teacher &amp; Head Teacher remarks are generated automatically from each student's average. Compulsory subjects count as 0 if blank; Serial Number ranks students by class average; Print All prints from 1st to last position.</p>
+    <p style="font-size:13px;color:#475569">Students are ranked by grades (more A, B, C, D, and E). Compulsory subjects count as 0 if blank; Serial Number ranks students; Print All prints from 1st to last position.</p>
     <label>Select Student</label><select id="reportStudent"></select>
     <label>Next Term Begins On</label><input id="nextBegins" placeholder="e.g. 1/2/2027">
     <label>Next Term Ends On</label><input id="nextEnds" placeholder="e.g. 2 Apr 2027">
@@ -304,9 +304,8 @@ td input{margin:0;padding:7px;font-size:14px}
     <button class="btn purple" onclick="printAllReports()">PRINT ALL REPORT CARDS (1ST TO LAST)</button>
     <button class="btn small" onclick="renderReportPreview()">PREVIEW SELECTED REPORT BELOW</button>
     <div id="reportPreview" class="hidden" style="overflow-x:auto"></div>
-
     <hr>
-    <h4>📈 Summary of Results (Grades Table, Graph, Best/Worst 5 Subjects &amp; Top/Last 10 Students)</h4>
+    <h4>📈 Summary of Results (Grades Table, Graph, Best/Worst 5 Subjects, Top/Last 10 Students &amp; General Class Performance)</h4>
     <label>Prepared By (Optional)</label>
     <input id="adminSumPreparedBy" placeholder="e.g. Director of Studies / Admin">
     <label>DOS Comment (Optional)</label>
@@ -338,7 +337,6 @@ td input{margin:0;padding:7px;font-size:14px}
   </div>
   <button class="btn back" onclick="logout()">SIGN OUT</button><br><br>
 </div>
-
 <!-- ===== TEACHER DASHBOARD ===== -->
 <div id="teacherDash" class="card hidden">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
@@ -355,7 +353,6 @@ td input{margin:0;padding:7px;font-size:14px}
   <button class="btn small" onclick="document.getElementById('markArea').classList.toggle('hidden')">SHOW / HIDE MARKS TABLE</button>
   <div id="markArea" class="hidden" style="overflow-x:auto"></div>
   <button class="btn orange" onclick="downloadTeacherMarksPDF()">DOWNLOAD CLASS MARKS - PDF</button>
-
   <!-- ===== CLASS TEACHER WORKSPACE ===== -->
   <div id="classTeacherSection" class="section hidden" style="border-color:#1e3a8a">
     <h3 id="ctTitle">🏅 CLASS TEACHER WORKSPACE</h3>
@@ -365,7 +362,6 @@ td input{margin:0;padding:7px;font-size:14px}
         <button type="button" class="btn small inline-btn" onclick="switchToAllocatedClass()">SWITCH CLASS SELECTOR TO MY ALLOCATED CLASS</button>
       </div>
     </div>
-
     <div class="section">
       <h4>1. Pay Code + Fees Bal - Class Teacher Only</h4>
       <input id="searchCTPay" class="search-box" placeholder="🔍 Search student for Pay Code / Fees Bal..." oninput="if(this.value.trim()){document.getElementById('ctPayCodeArea').classList.remove('hidden');}renderCTPayCodeArea()">
@@ -374,16 +370,14 @@ td input{margin:0;padding:7px;font-size:14px}
       <button type="button" class="btn orange inline-btn" onclick="downloadCTPayPDF()">DOWNLOAD PAY CODE + FEES BAL - PDF</button>
       <div id="ctPayCodeArea" class="hidden" style="overflow-x:auto"></div>
     </div>
-
     <div class="section">
       <h4>2. Class Promotion - Transfer Students, Photos &amp; Pay Codes (No Marks)</h4>
       <p id="ctPromoteInfo" style="font-size:13px;color:#475569;margin-top:0"></p>
       <button type="button" class="btn orange" id="ctPromoteBtn" onclick="promoteAllocatedClass()">⬆️ PROMOTE ALLOCATED CLASS TO NEXT CLASS</button>
     </div>
-
     <div class="section">
-      <h4>3. Optional Subjects - Allocate Students (Max 2 for S.3 &amp; S.4)</h4>
-      <p style="font-size:13px;color:#475569;margin-top:0">Optional subjects: <b>ENT, AGRIC, CRE, ICT, ART, KISW, PE, LIT, LANG</b>. No students appear in marksheets for an optional subject until allocated or set to All. For <b>S.3</b> and <b>S.4</b>, at most <b>2 optional subjects</b> can be assigned per student.</p>
+      <h4>3. Optional Subjects - Allocate Students (S.1 &amp; S.2: All Free, Min 8 Total w/ 7 Compulsory | S.3 &amp; S.4: Max 2 Optional)</h4>
+      <p style="font-size:13px;color:#475569;margin-top:0">Optional subjects: <b>ENT, AGRIC, CRE, ICT, ART, KISW, PE, LIT, LANG</b>. Compulsory subjects (7): <b>ENG, MTC, PHY, BIO, CHEM, GEO, HIST</b>. For <b>S.1</b> &amp; <b>S.2</b>, students are free to do all optional subjects, with at least <b>8 subjects together with the 7 compulsory ones</b>. For <b>S.3</b> &amp; <b>S.4</b>, optional subjects are capped at <b>2 per student</b>.</p>
       <label>Select Optional Subject</label>
       <select id="ctOptSubject" onchange="loadOptionalSubjectEditor()"></select>
       <label>Allocation Mode</label>
@@ -402,12 +396,10 @@ td input{margin:0;padding:7px;font-size:14px}
       <button type="button" class="btn teacher" onclick="saveOptionalAllocation()">SAVE OPTIONAL SUBJECT ALLOCATION</button>
       <div id="ctOptStatusList" style="margin-top:8px;font-size:13px"></div>
     </div>
-
     <div class="section">
       <h4>4. Submission Status - Who Has Submitted &amp; Who Has Not</h4>
       <div id="ctSubmissionStatusArea" style="overflow-x:auto"></div>
     </div>
-
     <div class="section">
       <h4>5. Student Photos - Allocated Class</h4>
       <label>Select Student</label>
@@ -420,7 +412,6 @@ td input{margin:0;padding:7px;font-size:14px}
       <button type="button" class="btn red inline-btn" onclick="deleteCTStudentPhoto()">DELETE PHOTO</button>
       <p id="ctPhotoMsg" class="saved" style="text-align:left"></p>
     </div>
-
     <div class="section">
       <h4>6. Report Cards &amp; Summary of Results - Allocated Class</h4>
       <label>Select Student</label>
@@ -433,9 +424,8 @@ td input{margin:0;padding:7px;font-size:14px}
       <button type="button" class="btn purple" onclick="printCTAllReports()">PRINT ALL REPORT CARDS (1ST TO LAST)</button>
       <button type="button" class="btn small" onclick="renderCTReportPreview()">PREVIEW SELECTED REPORT BELOW</button>
       <div id="ctReportPreview" class="hidden" style="overflow-x:auto"></div>
-
       <hr>
-      <h5>📈 Summary of Results (Grades Table, Graph, Best/Worst 5 Subjects &amp; Top/Last 10 Students)</h5>
+      <h5>📈 Summary of Results (Grades Table, Graph, Best/Worst 5 Subjects, Top/Last 10 Students &amp; General Class Performance)</h5>
       <label>Prepared By (Optional)</label>
       <input id="ctSumPreparedBy" placeholder="Defaults to your Class Teacher name">
       <label>DOS Comment (Optional)</label>
@@ -446,7 +436,6 @@ td input{margin:0;padding:7px;font-size:14px}
       <button type="button" class="btn purple" onclick="printSummaryOfResults('ct')">PRINT / PDF SUMMARY OF RESULTS</button>
       <div id="ctSummaryPreview" class="hidden" style="overflow-x:auto"></div>
     </div>
-
     <div class="section">
       <h4>7. Class Notice Board (For Teachers in Allocated Class)</h4>
       <textarea id="ctNoticeText" rows="2" placeholder="Write a notice to teachers of your allocated class..."></textarea>
@@ -455,7 +444,6 @@ td input{margin:0;padding:7px;font-size:14px}
     </div>
   </div>
   <!-- ===== END CLASS TEACHER WORKSPACE ===== -->
-
   <div class="section">
     <h3>📢 SCHOOL NOTICE BOARD - From Admin</h3>
     <p style="font-size:13px">Read Admin messages and reply where necessary.</p>
@@ -486,17 +474,14 @@ window.onerror=function(msg,url,line){
 };
 function escHtml(s){return String(s===undefined||s===null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function isFilled(v){return v!==undefined&&v!==null&&String(v).trim()!=='';}
-
 var SUBJECTS=["ENG","MTC","PHY","BIO","CHEM","GEO","HIST","ENT","AGRIC","CRE","ICT","ART","KISW","PE","LIT","LANG"];
 var COMPULSORY_SUBJECTS=["ENG","MTC","PHY","BIO","CHEM","GEO","HIST"];
 var OPTIONAL_SUBJECTS=["ENT","AGRIC","CRE","ICT","ART","KISW","PE","LIT","LANG"];
 var CLASS_KEYS=["S.1","S.2","S.3","S.4"];
-var TERMS_S4=["MID TERM ONE","END OF TERM ONE","MID TERM TWO","MOCK SET ONE","MOCK SET TWO","MOCK SET THREE","UNEB FINAL"];
+var TERMS_S4=["CUSTOM / OPEN TERM","MID TERM ONE","END OF TERM ONE","MID TERM TWO","PRE MOCK","MOCK SET ONE","MOCK SET TWO","MOCK SET THREE","UNEB FINAL"];
 var TERMS_123=["MID TERM ONE","END OF TERM ONE","MID TERM TWO","END OF TERM TWO","MID TERM THREE","END OF TERM THREE"];
 var SUBJ_INFO={ENG:{code:"112",name:"ENGLISH LANGUAGE"},MTC:{code:"456",name:"MATHEMATICS"},PHY:{code:"535",name:"PHYSICS"},BIO:{code:"553",name:"BIOLOGY"},CHEM:{code:"545",name:"CHEMISTRY"},GEO:{code:"273",name:"GEOGRAPHY"},HIST:{code:"241",name:"HISTORY & POLITICAL EDUCATION"},ENT:{code:"845",name:"ENTREPRENEURSHIP"},AGRIC:{code:"527",name:"AGRICULTURE"},CRE:{code:"223",name:"CHRISTIAN RELIGIOUS EDUCATION"},ICT:{code:"840",name:"I.C.T"},ART:{code:"612",name:"ART AND DESIGN"},KISW:{code:"336",name:"KISWAHILI"},PE:{code:"555",name:"PHYSICAL EDUCATION"},LIT:{code:"111",name:"LITERATURE IN ENGLISH"},LANG:{code:"337",name:"LANGUAGES"}};
-
 var SUPER_ADMIN_UID = "ERRVLDGlTDaWGQN12kr7ef9jQKF3";
-
 var DB=JSON.parse(localStorage.getItem('AMEGA_CACHE_DB')||'{}');
 var ADMINS=JSON.parse(localStorage.getItem('AMEGA_CACHE_ADMINS')||'{}');
 var TEACHERS=JSON.parse(localStorage.getItem('AMEGA_CACHE_TEACHERS')||'[]');
@@ -505,7 +490,6 @@ var NOTICES=JSON.parse(localStorage.getItem('AMEGA_CACHE_NOTICES')||'[]');
 var CLASS_NOTICES=JSON.parse(localStorage.getItem('AMEGA_CACHE_CLASS_NOTICES')||'{}');
 var MATERIALS=JSON.parse(localStorage.getItem('AMEGA_CACHE_MATERIALS')||'[]');
 var AUDIT_LOG=JSON.parse(localStorage.getItem('AMEGA_CACHE_AUDIT')||'[]');
-
 var CURRENT_USER=null;
 var CURRENT_TEACHER=null;
 var ACTIVE_ROLE=null;
@@ -516,7 +500,6 @@ var PENDING_PAIRS=[];
 var EDITING_TEACHER_IDX=-1;
 var DIRTY_ADMIN_PAY=false;
 var DIRTY_ADMIN_MARKS=false;
-
 function ctKey(cls){return String(cls||'').replace(/\./g,'_');}
 function normalizeClassTeachersObj(raw){
   var out={S_1:'',S_2:'',S_3:'',S_4:''};
@@ -528,7 +511,6 @@ function normalizeClassTeachersObj(raw){
   });
   return out;
 }
-
 function isSuperAdminUser(user){
   if(!user)return false;
   if(SUPER_ADMIN_UID&&SUPER_ADMIN_UID!=="PASTE_YOUR_SUPER_ADMIN_UID_HERE"){
@@ -539,7 +521,6 @@ function isSuperAdminUser(user){
 function isAnyAdminRole(){
   return ACTIVE_ROLE==='super_admin'||ACTIVE_ROLE==='admin';
 }
-
 var IDLE_TIMEOUT_MS=20*60*1000;
 var _idleTimer=null;
 function resetIdleTimer(){
@@ -556,7 +537,6 @@ function resetIdleTimer(){
 ['click','keydown','touchstart','scroll'].forEach(function(evt){
   window.addEventListener(evt,resetIdleTimer,{passive:true});
 });
-
 function recordAudit(action,detail){
   try{
     if(!Array.isArray(AUDIT_LOG))AUDIT_LOG=[];
@@ -603,7 +583,6 @@ function clearAuditLog(){
   renderAuditLog();
   showToast('Audit log cleared.','ok');
 }
-
 function markLockKeyForClass(cls){
   return safeK(document.getElementById('gYear').value)+'|'+safeK(cls)+'|'+safeK(document.getElementById('gTerm').value)+'|locked';
 }
@@ -648,13 +627,11 @@ function updateMarkLockUI(){
   if(tNotice)tNotice.classList.toggle('hidden',!locked);
   if(saveBtn)saveBtn.disabled=locked;
 }
-
 function ensureClassTeacherStore(){
   CLASS_TEACHERS=normalizeClassTeachersObj(CLASS_TEACHERS);
   if(!Array.isArray(TEACHERS))TEACHERS=[];
   if(!ADMINS||typeof ADMINS!=='object'||Array.isArray(ADMINS))ADMINS={};
 }
-
 function isOptionalSubject(subj){return OPTIONAL_SUBJECTS.indexOf(subj)>=0;}
 function isCompulsorySubject(subj){return COMPULSORY_SUBJECTS.indexOf(subj)>=0;}
 function optionalKeyForClass(cls){return safeK(document.getElementById('gYear').value)+'|'+safeK(cls)+'|optionalSubjects';}
@@ -675,7 +652,6 @@ function getEligibleStudentsForClassSubj(cls,subj){
   return [];
 }
 function getEligibleStudents(subj){return getEligibleStudentsForClassSubj(document.getElementById('gClass').value,subj);}
-
 function getAllocatedClassForTeacher(t){
   ensureClassTeacherStore();
   if(!t||!t.name)return '';
@@ -686,7 +662,6 @@ function getAllocatedClassForTeacher(t){
   }
   return '';
 }
-
 function setCloudStatus(state,msg){var box=document.getElementById('cloudStatus');var txt=document.getElementById('cloudText');if(box)box.className='cloud'+(state==='err'?' err':state==='wait'?' wait':'');if(txt)txt.innerText=msg;}
 function showToast(msg,type){var old=document.getElementById('amegaToast');if(old)old.remove();var t=document.createElement('div');t.id='amegaToast';t.className='toast '+(type||'');t.innerText=msg;document.body.appendChild(t);setTimeout(function(){if(t.parentNode)t.remove();},3600);}
 function cacheLocal(){try{localStorage.setItem('AMEGA_CACHE_DB',JSON.stringify(DB));localStorage.setItem('AMEGA_CACHE_ADMINS',JSON.stringify(ADMINS));localStorage.setItem('AMEGA_CACHE_TEACHERS',JSON.stringify(TEACHERS));localStorage.setItem('AMEGA_CACHE_CT',JSON.stringify(CLASS_TEACHERS));localStorage.setItem('AMEGA_CACHE_NOTICES',JSON.stringify(NOTICES));localStorage.setItem('AMEGA_CACHE_CLASS_NOTICES',JSON.stringify(CLASS_NOTICES));localStorage.setItem('AMEGA_CACHE_MATERIALS',JSON.stringify(MATERIALS));localStorage.setItem('AMEGA_CACHE_AUDIT',JSON.stringify(AUDIT_LOG));}catch(e){}}
@@ -700,11 +675,50 @@ function payKeyForClass(cls){return safeK(document.getElementById('gYear').value
 function photoKey(){return safeK(document.getElementById('gYear').value)+'|'+safeK(document.getElementById('gClass').value)+'|photos';}
 function photoKeyForClass(cls){return safeK(document.getElementById('gYear').value)+'|'+safeK(cls)+'|photos';}
 function currentYear(){return new Date().getFullYear().toString();}
-function getDisplayTerm(){var t=document.getElementById('gTerm').value;var c=document.getElementById('gClass').value;if(c==='S.4'&&(t.indexOf('MOCK')>=0||t.indexOf('UNEB')>=0)){var custom=document.getElementById('mockTitle').value.trim();if(custom)return custom;}return t;}
-function saveMockTitle(){try{localStorage.setItem('AMEGA_MOCK_'+key(),document.getElementById('mockTitle').value);}catch(e){}}
-function loadMockTitle(){var v='';try{v=localStorage.getItem('AMEGA_MOCK_'+key())||'';}catch(e){}document.getElementById('mockTitle').value=v||document.getElementById('gTerm').value;}
-function updateMockTitleBox(){var t=document.getElementById('gTerm').value;var c=document.getElementById('gClass').value;var showBox=c==='S.4'&&(t.indexOf('MOCK')>=0||t.indexOf('UNEB')>=0);document.getElementById('mockTitleBox').classList.toggle('hidden',!showBox);if(showBox)loadMockTitle();updateLabels();updateMarkLockUI();if(!document.getElementById('adminDash').classList.contains('hidden'))renderAdmin();if(!document.getElementById('teacherDash').classList.contains('hidden'))renderTeacher();}
-function updateLabels(){var disp=getDisplayTerm();var els=document.querySelectorAll('.setupLabel');for(var i=0;i<els.length;i++)els[i].innerText=document.getElementById('gYear').value+' '+document.getElementById('gClass').value+' '+disp;var am=document.getElementById('adminMockLabel');if(am)am.innerText=document.getElementById('gClass').value==='S.4'&&(document.getElementById('gTerm').value.indexOf('MOCK')>=0||document.getElementById('gTerm').value.indexOf('UNEB')>=0)?'Mock Title: '+disp:'';var tm=document.getElementById('teacherMockLabel');if(tm)tm.innerText=document.getElementById('gClass').value==='S.4'&&(document.getElementById('gTerm').value.indexOf('MOCK')>=0||document.getElementById('gTerm').value.indexOf('UNEB')>=0)?'Mock Title: '+disp:'';}
+function getDisplayTerm(){
+  var t=document.getElementById('gTerm').value;
+  var c=document.getElementById('gClass').value;
+  var mtEl=document.getElementById('mockTitle');
+  var custom=mtEl?mtEl.value.trim():'';
+  if(c==='S.4'){
+    if(t==='CUSTOM / OPEN TERM')return custom||'S.4 TERM';
+    if(custom&&(t.indexOf('MOCK')>=0||t.indexOf('UNEB')>=0||t.indexOf('PRE MOCK')>=0||t.indexOf('END OF TERM')>=0))return custom;
+  }
+  return t;
+}
+function saveMockTitle(){
+  var val=document.getElementById('mockTitle').value;
+  try{localStorage.setItem('AMEGA_MOCK_'+key(),val);}catch(e){}
+  updateLabels();
+  if(!document.getElementById('adminDash').classList.contains('hidden'))renderAdmin();
+  if(!document.getElementById('teacherDash').classList.contains('hidden'))renderTeacher();
+}
+function loadMockTitle(){
+  var v='';
+  try{v=localStorage.getItem('AMEGA_MOCK_'+key())||'';}catch(e){}
+  var t=document.getElementById('gTerm').value;
+  document.getElementById('mockTitle').value=v||(t==='CUSTOM / OPEN TERM'?'':t);
+}
+function updateMockTitleBox(){
+  var t=document.getElementById('gTerm').value;
+  var c=document.getElementById('gClass').value;
+  var showBox=(c==='S.4');
+  document.getElementById('mockTitleBox').classList.toggle('hidden',!showBox);
+  if(showBox)loadMockTitle();
+  updateLabels();
+  updateMarkLockUI();
+  if(!document.getElementById('adminDash').classList.contains('hidden'))renderAdmin();
+  if(!document.getElementById('teacherDash').classList.contains('hidden'))renderTeacher();
+}
+function updateLabels(){
+  var disp=getDisplayTerm();
+  var els=document.querySelectorAll('.setupLabel');
+  for(var i=0;i<els.length;i++)els[i].innerText=document.getElementById('gYear').value+' '+document.getElementById('gClass').value+' '+disp;
+  var am=document.getElementById('adminMockLabel');
+  if(am)am.innerText=document.getElementById('gClass').value==='S.4'?'S.4 Term / Exam: '+disp:'';
+  var tm=document.getElementById('teacherMockLabel');
+  if(tm)tm.innerText=document.getElementById('gClass').value==='S.4'?'S.4 Term / Exam: '+disp:'';
+}
 function updateTerms(){var c=document.getElementById('gClass').value;var t=c==='S.4'?TERMS_S4:TERMS_123;var gt=document.getElementById('gTerm');var old=gt.value;gt.innerHTML=t.map(function(x){return '<option>'+x+'</option>';}).join('');if(t.indexOf(old)>=0)gt.value=old;updateMockTitleBox();if(!document.getElementById('adminDash').classList.contains('hidden'))renderAdmin();if(CURRENT_TEACHER&&!document.getElementById('teacherDash').classList.contains('hidden')){var ok=checkTeacherClass();if(ok)renderTeacher();else{document.getElementById('markArea').innerHTML='<p style="color:red;font-weight:bold;text-align:center">BLOCKED - Change Class above to '+teacherAllClasses(CURRENT_TEACHER).join(', ')+'</p>';renderClassTeacherWorkspace();}}}
 function onGlobalChange(){if((DIRTY_ADMIN_PAY||DIRTY_ADMIN_MARKS)&&!confirm('You have unsaved Admin changes. Switch Year/Class/Term anyway?'))return;DIRTY_ADMIN_PAY=false;DIRTY_ADMIN_MARKS=false;var b1=document.getElementById('payUnsavedBar');if(b1)b1.classList.add('hidden');var b2=document.getElementById('marksUnsavedBar');if(b2)b2.classList.add('hidden');saveSetup();}
 function saveSetup(){updateTerms();try{localStorage.setItem('AMEGA_SETUP',JSON.stringify({y:document.getElementById('gYear').value,c:document.getElementById('gClass').value,t:document.getElementById('gTerm').value}));}catch(e){}saveMockTitle();}
@@ -744,14 +758,12 @@ function logout(skipConfirm){
   }
   show('authGate');
 }
-
 function teacherPairs(t){if(!t)return[{cls:'ALL',subj:'ALL'}];if(Array.isArray(t.pairs)&&t.pairs.length)return t.pairs;var cl=Array.isArray(t.assignedClasses)?t.assignedClasses:[t.assignedClass||'ALL'];var sj=Array.isArray(t.subjects)?t.subjects:[t.subject||'ALL'];var out=[];cl.forEach(function(c){sj.forEach(function(s){out.push({cls:c,subj:s});});});return out.length?out:[{cls:'ALL',subj:'ALL'}];}
 function teacherAllClasses(t){var out=[];teacherPairs(t).forEach(function(p){if(out.indexOf(p.cls)<0)out.push(p.cls);});return out;}
 function teacherSubjectsForClass(t,cls){if(!t)return SUBJECTS;var out=[];teacherPairs(t).forEach(function(p){if(p.cls==='ALL'||p.cls===cls){if(p.subj==='ALL'){SUBJECTS.forEach(function(s){if(out.indexOf(s)<0)out.push(s);});}else if(out.indexOf(p.subj)<0)out.push(p.subj);}});return out;}
 function addAssignPair(){var cls=document.getElementById('pairClass').value;var subj=document.getElementById('pairSubject').value;for(var i=0;i<PENDING_PAIRS.length;i++){if(PENDING_PAIRS[i].cls===cls&&PENDING_PAIRS[i].subj===subj)return;}PENDING_PAIRS.push({cls:cls,subj:subj});renderPendingPairs();}
 function removeAssignPair(i){PENDING_PAIRS.splice(i,1);renderPendingPairs();}
 function renderPendingPairs(){var box=document.getElementById('pendingPairsBox');if(!box)return;if(!PENDING_PAIRS.length){box.innerHTML='<span style="font-size:12px;color:#64748b">No Class + Subject added yet. Select Class & Subject above and tap + ADD.</span>';return;}box.innerHTML=PENDING_PAIRS.map(function(p,i){return '<span class="pair-tag">'+p.cls+' - '+p.subj+' <span style="color:red;cursor:pointer" onclick="removeAssignPair('+i+')">×</span></span>';}).join('');}
-
 function setGateError(msg){
   var el=document.getElementById('gateError');
   if(!el)return;
@@ -759,7 +771,6 @@ function setGateError(msg){
   el.innerText=msg;
   el.classList.remove('hidden');
 }
-
 function signInGate(){
   setGateError('');
   if(typeof firebase==='undefined'||!firebase.auth){
@@ -781,7 +792,6 @@ function signInGate(){
     setGateError(err&&err.message?err.message:'Sign-in failed. Check email and password.');
   });
 }
-
 function matchTeacherForUser(user){
   if(!user)return null;
   var uid=user.uid||'';
@@ -807,13 +817,11 @@ function matchTeacherForUser(user){
   });
   return{name:matches[0].name,email:matches[0].email||email,uid:matches[0].uid||uid,pairs:allPairs};
 }
-
 function routeAuthenticatedUser(user){
   CURRENT_USER=user;
   ensureClassTeacherStore();
   var isSuper=isSuperAdminUser(user);
   var isSubAdmin=Boolean(ADMINS&&ADMINS[user.uid]);
-
   if(isSuper||isSubAdmin){
     ACTIVE_ROLE=isSuper?'super_admin':'admin';
     CURRENT_TEACHER=null;
@@ -832,7 +840,6 @@ function routeAuthenticatedUser(user){
     renderAdmin();
     return;
   }
-
   var matchedTeacher=matchTeacherForUser(user);
   if(matchedTeacher){
     ACTIVE_ROLE='teacher';
@@ -852,11 +859,9 @@ function routeAuthenticatedUser(user){
     }
     return;
   }
-
   setGateError('Your account ('+(user.email||user.uid)+') is signed in, but has not been assigned an Admin or Teacher role yet. Ask the Super Admin or Admin to add your email.');
   logout(true);
 }
-
 function createAuthUserWithoutSignOut(email,password){
   return new Promise(function(resolve,reject){
     if(typeof firebase==='undefined'||!firebase.initializeApp){
@@ -878,7 +883,6 @@ function createAuthUserWithoutSignOut(email,password){
     });
   });
 }
-
 function copyMyUid(){
   var uid=CURRENT_USER?CURRENT_USER.uid:'';
   if(!uid)return;
@@ -888,7 +892,6 @@ function copyMyUid(){
     prompt('Copy your Super Admin UID:',uid);
   }
 }
-
 function createSubAdmin(){
   if(ACTIVE_ROLE!=='super_admin')return showToast('Only Super Admin can add Admins.','err');
   var name=document.getElementById('newAdminName').value.trim();
@@ -917,7 +920,6 @@ function createSubAdmin(){
     showToast(err&&err.message?err.message:'Could not create Admin account.','err');
   });
 }
-
 function removeSubAdmin(uid){
   if(ACTIVE_ROLE!=='super_admin')return showToast('Only Super Admin can remove Admins.','err');
   var info=ADMINS[uid];
@@ -929,7 +931,6 @@ function removeSubAdmin(uid){
   renderSubAdmins();
   showToast('Admin privileges revoked for '+info.name+'.','ok');
 }
-
 function renderSubAdmins(){
   var el=document.getElementById('subAdminList');
   if(!el)return;
@@ -944,7 +945,6 @@ function renderSubAdmins(){
     return '<div style="border-bottom:1px solid #e2e8f0;padding:6px 0">'+(i+1)+'. <b>'+escHtml(a.name||'Admin')+'</b> — '+escHtml(a.email||uid)+' <span class="del" onclick="removeSubAdmin(\''+escHtml(uid)+'\')">REVOKE ADMIN</span></div>';
   }).join('');
 }
-
 function changeMyAuthPassword(){
   if(!CURRENT_USER)return;
   var v=document.getElementById('newMyPass').value;
@@ -958,7 +958,6 @@ function changeMyAuthPassword(){
     showToast(err&&err.message?err.message:'Please sign out and sign in again before changing password.','err');
   });
 }
-
 function checkTeacherClass(){
   if(!CURRENT_TEACHER)return true;
   var selectedClass=document.getElementById('gClass').value;
@@ -988,10 +987,8 @@ function checkTeacherClass(){
   if(wel)wel.innerText='Welcome, '+CURRENT_TEACHER.name+' ('+(CURRENT_USER&&CURRENT_USER.email?CURRENT_USER.email:'')+')';
   return allowed;
 }
-
-function termType(){var t=document.getElementById('gTerm').value;var c=document.getElementById('gClass').value;if(c==='S.4'){if(t.indexOf('MOCK')>=0||t.indexOf('UNEB')>=0||t.indexOf('END OF TERM')>=0)return 'S4_100';if(t.indexOf('MID')>=0)return 'SINGLE_20';return 'S4_100';}else{if(t.indexOf('MID')>=0)return 'SINGLE_20';if(t.indexOf('END OF TERM')>=0)return 'EOT_20_80';return 'SINGLE_20';}}
-function termTypeForClass(cls){var t=document.getElementById('gTerm').value;if(cls==='S.4'){if(t.indexOf('MOCK')>=0||t.indexOf('UNEB')>=0||t.indexOf('END OF TERM')>=0)return 'S4_100';if(t.indexOf('MID')>=0)return 'SINGLE_20';return 'S4_100';}else{if(t.indexOf('MID')>=0)return 'SINGLE_20';if(t.indexOf('END OF TERM')>=0)return 'EOT_20_80';return 'SINGLE_20';}}
-
+function termType(){var t=document.getElementById('gTerm').value;var c=document.getElementById('gClass').value;if(c==='S.4'){if(t.indexOf('MOCK')>=0||t.indexOf('PRE MOCK')>=0||t.indexOf('UNEB')>=0||t.indexOf('END OF TERM')>=0||t==='CUSTOM / OPEN TERM')return 'S4_100';if(t.indexOf('MID')>=0)return 'SINGLE_20';return 'S4_100';}else{if(t.indexOf('MID')>=0)return 'SINGLE_20';if(t.indexOf('END OF TERM')>=0)return 'EOT_20_80';return 'SINGLE_20';}}
+function termTypeForClass(cls){var t=document.getElementById('gTerm').value;if(cls==='S.4'){if(t.indexOf('MOCK')>=0||t.indexOf('PRE MOCK')>=0||t.indexOf('UNEB')>=0||t.indexOf('END OF TERM')>=0||t==='CUSTOM / OPEN TERM')return 'S4_100';if(t.indexOf('MID')>=0)return 'SINGLE_20';return 'S4_100';}else{if(t.indexOf('MID')>=0)return 'SINGLE_20';if(t.indexOf('END OF TERM')>=0)return 'EOT_20_80';return 'SINGLE_20';}}
 function totalForClass(cls,name,subj){
   var marks=DB[keyForClass(cls)+'|'+subj+'|marks']||{};
   var m=marks[name]||{};
@@ -1002,7 +999,26 @@ function totalForClass(cls,name,subj){
   return '';
 }
 function totalFor(name,subj){return totalForClass(document.getElementById('gClass').value,name,subj);}
-
+function getStudentGradeCountsForClass(cls,name){
+  var counts={A:0,B:0,C:0,D:0,E:0};
+  SUBJECTS.forEach(function(s){
+    var t=totalForClass(cls,name,s);
+    if(t!==''){
+      var gr=gradeFor(Number(t))[0];
+      if(counts[gr]!==undefined)counts[gr]++;
+    }
+  });
+  return counts;
+}
+function compareGradeCountsDesc(aCounts,bCounts){
+  var order=['A','B','C','D','E'];
+  for(var i=0;i<order.length;i++){
+    var g=order[i];
+    var diff=(bCounts[g]||0)-(aCounts[g]||0);
+    if(diff!==0)return diff;
+  }
+  return 0;
+}
 function computeStudentAverageForClass(cls,name){
   var sum=0;
   var count=0;
@@ -1018,33 +1034,35 @@ function computeStudentAverageForClass(cls,name){
   });
   return count>0?(sum/count):0;
 }
-
 function getSortedRankedStudentsForClass(cls){
   var st=getStudentsForClass(cls);
   var list=st.map(function(n){
-    return{name:n,avg:computeStudentAverageForClass(cls,n)};
+    return{
+      name:n,
+      counts:getStudentGradeCountsForClass(cls,n),
+      avg:computeStudentAverageForClass(cls,n)
+    };
   });
   list.sort(function(a,b){
-    if(Math.abs(b.avg-a.avg)>1e-9)return b.avg-a.avg;
+    var gCmp=compareGradeCountsDesc(a.counts,b.counts);
+    if(gCmp!==0)return gCmp;
     return a.name.localeCompare(b.name);
   });
   var ranks={};
-  var prevAvg=null;
+  var prevCounts=null;
   var currentRank=0;
   for(var i=0;i<list.length;i++){
-    if(prevAvg===null||Math.abs(list[i].avg-prevAvg)>1e-9){
+    if(prevCounts===null||compareGradeCountsDesc(prevCounts,list[i].counts)!==0){
       currentRank=i+1;
-      prevAvg=list[i].avg;
+      prevCounts=list[i].counts;
     }
     ranks[list[i].name]=currentRank;
   }
   return{sortedNames:list.map(function(x){return x.name;}),ranks:ranks};
 }
-
 function getClassRankings(cls){
   return getSortedRankedStudentsForClass(cls).ranks;
 }
-
 function nextClassOf(cls){
   if(cls==='S.1')return 'S.2';
   if(cls==='S.2')return 'S.3';
@@ -1052,7 +1070,6 @@ function nextClassOf(cls){
   if(cls==='S.4')return 'GRADUATED';
   return '';
 }
-
 function updatePromoteLabels(){
   var cls=document.getElementById('gClass').value;
   var nxt=nextClassOf(cls);
@@ -1073,7 +1090,6 @@ function updatePromoteLabels(){
     ctInfo.innerText='Promotes '+ctCls+' students, photos, and Pay Codes to '+(ctNxt==='GRADUATED'?'completion/graduation':ctNxt)+' without copying marks or fees balances. Upper class must be cleared or promoted first.';
   }
 }
-
 function promoteClass(sourceCls){
   var ctCls=getAllocatedClassForTeacher(CURRENT_TEACHER);
   if(!isAnyAdminRole()&&ctCls!==sourceCls){
@@ -1083,11 +1099,9 @@ function promoteClass(sourceCls){
   if(!st.length)return showToast('No students in '+sourceCls+' to promote.','err');
   var nxt=nextClassOf(sourceCls);
   if(!nxt)return showToast('Invalid class selected.','err');
-
   var srcStKey=studentKeyForClass(sourceCls);
   var srcPhotoKey=photoKeyForClass(sourceCls);
   var srcPhotos=DB[srcPhotoKey]||{};
-
   if(nxt==='GRADUATED'){
     if(!confirm('Graduate and clear '+st.length+' students from '+sourceCls+'? Marks remain in history, and student photos will be cleared from active '+sourceCls+'.'))return;
     DB[srcStKey]=[];
@@ -1100,7 +1114,6 @@ function promoteClass(sourceCls){
     showToast(sourceCls+' students graduated and list cleared.','ok');
     return;
   }
-
   var destStKey=studentKeyForClass(nxt);
   var destPhotoKey=photoKeyForClass(nxt);
   var srcPayKey=payKeyForClass(sourceCls);
@@ -1110,9 +1123,7 @@ function promoteClass(sourceCls){
     alert('Cannot promote '+sourceCls+' to '+nxt+' yet because '+nxt+' already has '+destStudents.length+' student(s).\n\nPlease promote or clear '+nxt+' first to avoid overwriting existing students.');
     return;
   }
-
   if(!confirm('Promote '+st.length+' students from '+sourceCls+' to '+nxt+'?\n• Student names, photos & Pay Codes WILL move to '+nxt+'.\n• Fees balances and marks WILL NOT be copied.'))return;
-
   var srcPay=DB[srcPayKey]||{};
   var destPay=DB[destPayKey]||{};
   var movedPhotos={};
@@ -1125,32 +1136,27 @@ function promoteClass(sourceCls){
       };
     }
   });
-
   var sortedPromoted=sortStudentsAZ(st.slice());
   DB[destStKey]=sortedPromoted;
   DB[destPhotoKey]=movedPhotos;
   DB[destPayKey]=destPay;
   DB[srcStKey]=[];
   DB[srcPhotoKey]={};
-
   saveDBPath(destStKey,sortedPromoted);
   saveDBPath(destPhotoKey,movedPhotos);
   saveDBPath(destPayKey,destPay);
   saveDBPath(srcStKey,[]);
   saveDBPath(srcPhotoKey,{});
   recordAudit('Promoted Class',sortedPromoted.length+' students (with Pay Codes & photos) from '+sourceCls+' to '+nxt);
-
   if(!document.getElementById('adminDash').classList.contains('hidden'))renderAdmin();
   if(!document.getElementById('teacherDash').classList.contains('hidden'))renderClassTeacherWorkspace();
   showToast('Promoted '+sortedPromoted.length+' students from '+sourceCls+' to '+nxt+' with photos & Pay Codes (no marks copied).','ok');
 }
-
 function promoteAllocatedClass(){
   var ctCls=getAllocatedClassForTeacher(CURRENT_TEACHER);
   if(!ctCls)return showToast('You do not have an allocated class.','err');
   promoteClass(ctCls);
 }
-
 function renderClassTeacherAdmin(){
   try{
     ensureClassTeacherStore();
@@ -1176,7 +1182,6 @@ function renderClassTeacherAdmin(){
     showToast('Class teacher display error: '+e.message,'err');
   }
 }
-
 function assignClassTeacher(){
   try{
     if(!isAnyAdminRole())return showToast('Admin only','err');
@@ -1202,7 +1207,6 @@ function assignClassTeacher(){
     showToast('Could not assign class teacher: '+e.message,'err');
   }
 }
-
 function clearClassTeacher(){
   try{
     if(!isAnyAdminRole())return showToast('Admin only','err');
@@ -1222,14 +1226,12 @@ function clearClassTeacher(){
     showToast('Could not clear class teacher: '+e.message,'err');
   }
 }
-
 function saveTeacher(){
   if(!isAnyAdminRole())return showToast('Admin only','err');
   ensureClassTeacherStore();
   var n=document.getElementById('newTeacherName').value.trim();
   if(!n){showToast('Type Teacher Full Name','err');return;}
   if(!PENDING_PAIRS.length){var c=document.getElementById('pairClass').value,s=document.getElementById('pairSubject').value;PENDING_PAIRS.push({cls:c,subj:s});}
-
   if(EDITING_TEACHER_IDX>=0&&TEACHERS[EDITING_TEACHER_IDX]){
     var existing=TEACHERS[EDITING_TEACHER_IDX];
     var oldName=existing.name||'';
@@ -1254,16 +1256,13 @@ function saveTeacher(){
     showToast('Teacher '+n+' updated on Cloud!','ok');
     return;
   }
-
   var email=document.getElementById('newTeacherEmail').value.trim().toLowerCase();
   var pw=document.getElementById('newTeacherPw').value;
   if(!email||!pw)return showToast('Enter Teacher Login Email and Initial Password (min 6 chars).','err');
   if(pw.length<6)return showToast('Teacher password must be at least 6 characters.','err');
-
   var btn=document.getElementById('saveTeacherBtn');
   btn.disabled=true;
   btn.innerText='Creating Teacher Login...';
-
   createAuthUserWithoutSignOut(email,pw).then(function(uid){
     var obj={
       name:n,
@@ -1289,7 +1288,6 @@ function saveTeacher(){
     showToast(err&&err.message?err.message:'Could not create teacher login.','err');
   });
 }
-
 function editTeacher(idx){
   var t=TEACHERS[idx];if(!t)return;
   EDITING_TEACHER_IDX=idx;
@@ -1339,7 +1337,6 @@ function renderTeachers(){
     return '<div style="border-bottom:1px solid #e2e8f0;padding:6px 0">'+(i+1)+'. <b>'+escHtml(t.name)+'</b> | Login: <b style="color:#0369a1">'+escHtml(t.email||'Not linked')+'</b>'+(ctCls?' <span class="badge-ok">CT: '+ctCls+'</span>':'')+'<br>Assigned: <b>'+pr+'</b> <span class="del" style="color:#0ea5e9" onclick="editTeacher('+i+')">EDIT</span> <span class="del" onclick="deleteTeacher('+i+')">DELETE</span></div>';
   }).join('');
 }
-
 function getStudents(){return DB[studentKey()]||[];}
 function getStudentsForClass(cls){return DB[studentKeyForClass(cls)]||[];}
 function getPay(){return DB[payKey()]||{};}
@@ -1351,7 +1348,6 @@ function cleanName(s){if(!s)return '';s=String(s).trim();if(!s)return '';if(s.in
 function normalizeName(s){return s.toUpperCase().replace(/[^A-Z ]/g,'').split(' ').filter(Boolean).sort().join(' ');}
 function isSimilar(a,b){var na=normalizeName(a),nb=normalizeName(b);if(na===nb)return true;var wa=na.split(' '),wb=nb.split(' ');var common=wa.filter(function(w){return wb.indexOf(w)>=0;});if(common.length>=2)return true;if(wa.length===2&&wb.length===2&&common.length===1){var da=null,db=null;for(var i=0;i<wa.length;i++){if(wb.indexOf(wa[i])<0)da=wa[i];}for(var j=0;j<wb.length;j++){if(wa.indexOf(wb[j])<0)db=wb[j];}if(da&&db&&da.slice(0,3)===db.slice(0,3))return true;}return false;}
 function filterNewNames(raw){var existing=DB[studentKey()]||[];var accepted=[],rejected=[],allChecked=existing.slice();raw.forEach(function(name){var found=null;for(var i=0;i<allChecked.length;i++){if(isSimilar(name,allChecked[i])){found=allChecked[i];break;}}if(found)rejected.push(name+' ~ similar to '+found);else{accepted.push(name);allChecked.push(name);}});return{accepted:accepted,rejected:rejected,allChecked:sortStudentsAZ(allChecked)};}
-
 function addSingleStudent(){
   if(!isAnyAdminRole())return showToast('Admin only','err');
   var inp=document.getElementById('singleStudentName');
@@ -1368,7 +1364,6 @@ function addSingleStudent(){
   renderAdmin();
   showToast('Added '+cleaned+' to '+document.getElementById('gClass').value+'.','ok');
 }
-
 function renameStudent(idx){
   if(!isAnyAdminRole())return showToast('Admin only','err');
   var st=getStudents();
@@ -1379,14 +1374,12 @@ function renameStudent(idx){
   var cleaned=cleanName(entered);
   if(!cleaned)return showToast('Invalid student name.','err');
   if(cleaned===oldName)return;
-
   var cls=document.getElementById('gClass').value;
   var yr=document.getElementById('gYear').value;
   st[idx]=cleaned;
   var sorted=sortStudentsAZ(st);
   DB[studentKey()]=sorted;
   saveDBPath(studentKey(),sorted);
-
   var pk=payKey();
   if(DB[pk]&&DB[pk][oldName]){
     DB[pk][cleaned]=DB[pk][oldName];
@@ -1411,7 +1404,6 @@ function renameStudent(idx){
   renderAdmin();
   showToast('Updated student name to '+cleaned+'.','ok');
 }
-
 function clearClassList(){if(!isAnyAdminRole())return showToast('Admin only','err');var count=getStudents().length;if(!confirm('Delete ALL '+count+' students for '+document.getElementById('gClass').value+'?'))return;DB[studentKey()]=[];saveDBPath(studentKey(),[]);recordAudit('Cleared Class List','Removed '+count+' students from '+document.getElementById('gClass').value);document.getElementById('excelFile').value='';document.getElementById('pasteNames').value='';renderAdmin();showToast('Class list cleared on Cloud.','ok');}
 function deleteOneStudent(idx){if(!isAnyAdminRole())return showToast('Admin only','err');var st=getStudents();var name=st[idx];if(!confirm('Delete '+name+'?'))return;st.splice(idx,1);var sorted=sortStudentsAZ(st);DB[studentKey()]=sorted;saveDBPath(studentKey(),sorted);recordAudit('Deleted Student',name+' from '+document.getElementById('gClass').value);renderAdmin();}
 function toggleClassList(){var box=document.getElementById('adminClassList');if(box)box.classList.toggle('hidden');}
@@ -1421,12 +1413,10 @@ function renderPhotoStudentList(){var sel=document.getElementById('photoStudent'
 function previewPhotoUpload(){var f=document.getElementById('photoFile').files[0];if(!f)return;if(f.size>5*1024*1024)return showToast('Image too large (max 5 MB).','err');var r=new FileReader();r.onload=function(e){var img=new Image();img.onload=function(){var c=document.createElement('canvas');var maxW=200;var scale=Math.min(1,maxW/img.width);c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);var small=c.toDataURL('image/jpeg',0.7);var prev=document.getElementById('photoPreviewImg');prev.src=small;prev.style.display='block';prev.dataset.compressed=small;};img.src=e.target.result;};r.readAsDataURL(f);}
 function saveStudentPhoto(){if(!isAnyAdminRole())return showToast('Admin only','err');var name=document.getElementById('photoStudent').value;if(!name)return showToast('Select student first','err');var prev=document.getElementById('photoPreviewImg');var data=prev.dataset.compressed||prev.src;if(!data||prev.style.display==='none')return showToast('Pick a photo first','err');var pk=photoKey();if(!DB[pk])DB[pk]={};DB[pk][name]=data;saveDBPath(pk,DB[pk]);recordAudit('Saved Student Photo',name+' ('+document.getElementById('gClass').value+')');document.getElementById('photoFile').value='';if(prev)prev.dataset.compressed='';showToast('Photo saved for '+name+'!','ok');renderPhotoStudentList();renderAdmin();}
 function deleteStudentPhoto(){if(!isAnyAdminRole())return showToast('Admin only','err');var name=document.getElementById('photoStudent').value;if(!name)return;if(!confirm('Delete photo for '+name+'?'))return;var pk=photoKey();if(DB[pk])delete DB[pk][name];saveDBPath(pk,DB[pk]||{});recordAudit('Deleted Student Photo',name);var img=document.getElementById('photoPreviewImg');if(img){img.style.display='none';img.dataset.compressed='';}document.getElementById('photoFile').value='';showToast('Photo deleted','ok');renderPhotoStudentList();}
-
 function markPayDirty(){DIRTY_ADMIN_PAY=true;var bar=document.getElementById('payUnsavedBar');if(bar)bar.classList.remove('hidden');}
 function editAdminPay(name,field,val){if(!isAnyAdminRole())return;var p=DB[payKey()]||{};if(!p[name])p[name]={};p[name][field]=String(val).slice(0,40);DB[payKey()]=p;markPayDirty();}
 function commitAdminPay(){if(!isAnyAdminRole())return showToast('Admin only','err');var pk=payKey();DB[pk+'|teacher']='Admin';saveDBPath(pk,DB[pk]||{});saveDBPath(pk+'|teacher','Admin');recordAudit('Updated Pay Codes/Fees',document.getElementById('gClass').value+' '+getDisplayTerm());DIRTY_ADMIN_PAY=false;var bar=document.getElementById('payUnsavedBar');if(bar)bar.classList.add('hidden');showToast('Pay Code & Fees saved to Cloud!','ok');}
 function renderPayCodeArea(){var st=getStudents();var pay=getPay();var el=document.getElementById('payCodeArea');if(!el)return;if(!st.length){el.innerHTML='Upload names first.';return;}var q=(document.getElementById('searchAdminPay')?document.getElementById('searchAdminPay').value:'').trim().toUpperCase();var html='<table><tr><th>No.</th><th>Student Name</th><th>Pay Code</th><th>Fees Bal</th></tr>';st.forEach(function(n,i){if(q&&n.indexOf(q)<0)return;var p=pay[n]||{};var safe=n.replace(/\\/g,'\\\\').replace(/'/g,"\\'");html+='<tr><td>'+(i+1)+'</td><td>'+escHtml(n)+'</td><td><input value="'+escHtml(p.code||'')+'" placeholder="Pay Code" oninput="editAdminPay(\''+safe+'\',\'code\',this.value)"></td><td><input value="'+escHtml(p.bal||'')+'" placeholder="Fees Bal" oninput="editAdminPay(\''+safe+'\',\'bal\',this.value)"></td></tr>';});html+='</table>';el.innerHTML=html;}
-
 function renderCTPayCodeArea(){
   var ctCls=getAllocatedClassForTeacher(CURRENT_TEACHER);
   var el=document.getElementById('ctPayCodeArea');
@@ -1457,13 +1447,11 @@ function saveCTPay(cls,name,field,val){
   debounceSavePath(pk,DB[pk]);
   debounceSavePath(pk+'|teacher',who);
 }
-
 function initialsFromName(fullName){if(!fullName)return '';var s=String(fullName).trim();s=s.replace(/^(Mr|Mrs|Ms|Miss|Madam|Sir|Dr|Tr|Teacher)\.?[\s]+/i,'');s=s.replace(/[.]/g,' ');var words=s.split(/\s+/).filter(function(w){return w.length>0;});if(!words.length)return '';if(words.length===1)return words[0].substring(0,2).toUpperCase();var ini='';for(var i=0;i<words.length&&i<3;i++)ini+=words[i].charAt(0);return ini.toUpperCase();}
 function assignedTeacherNamesForClass(cls,subj){var names=[];for(var i=0;i<TEACHERS.length;i++){var ps=teacherPairs(TEACHERS[i]);for(var j=0;j<ps.length;j++){if((ps[j].cls===cls||ps[j].cls==='ALL')&&(ps[j].subj===subj||ps[j].subj==='ALL')){if(names.indexOf(TEACHERS[i].name)<0)names.push(TEACHERS[i].name);}}}return names;}
 function submittedByForClass(cls,subj){var names=assignedTeacherNamesForClass(cls,subj);if(names.length)return initialsFromName(names[0]);var stored=DB[keyForClass(cls)+'|'+subj+'|teacher'];if(stored&&stored!=='Admin')return initialsFromName(stored);return '';}
 function hasStudentMarkForClass(cls,name,subj){var marks=DB[keyForClass(cls)+'|'+subj+'|marks']||{};var m=marks[name];if(!m)return false;var tt=termTypeForClass(cls);if(tt==='SINGLE_20')return isFilled(m.single);if(tt==='S4_100')return isFilled(m.score);return isFilled(m.ca)||isFilled(m.eot);}
 function hasStudentMark(name,subj){return hasStudentMarkForClass(document.getElementById('gClass').value,name,subj);}
-
 function buildSubmissionTrackerHTMLForClass(cls){
   var totalClassSt=getStudentsForClass(cls).length;
   var html='<table><tr><th>Subject</th><th>Assigned / Submitted By</th><th>Eligible</th><th>With Marks</th><th>Missing</th><th>Status</th></tr>';
@@ -1495,10 +1483,8 @@ function buildSubmissionTrackerHTMLForClass(cls){
   return html;
 }
 function renderSubmissionStatus(){var area=document.getElementById('submissionStatusArea');if(!area)return;area.innerHTML=buildSubmissionTrackerHTMLForClass(document.getElementById('gClass').value);}
-
 function saveFromExcel(){if(!isAnyAdminRole())return showToast('Admin only','err');var btn=document.getElementById('saveExcelBtn');btn.innerText='Saving...';btn.disabled=true;var done=function(msg,isErr){btn.innerText='SAVE FROM EXCEL';btn.disabled=false;if(msg)showToast(msg,isErr?'err':'ok');};var f=document.getElementById('excelFile').files[0];if(!f){done('1. Choose File first',true);return;}if(typeof XLSX==='undefined'){done('Excel library still loading. Check internet and try again.',true);return;}var name=f.name.toLowerCase();var handleNames=function(names,payMap){if(!names.length){done('No names found.',true);return;}var res=filterNewNames(names);if(!res.accepted.length){alert('No new names. All similar:\n'+res.rejected.join('\n'));done();document.getElementById('excelFile').value='';return;}DB[studentKey()]=res.allChecked;saveDBPath(studentKey(),res.allChecked);if(payMap){var pay=DB[payKey()]||{};Object.keys(payMap).forEach(function(nm){if(!pay[nm])pay[nm]={};if(payMap[nm].code)pay[nm].code=payMap[nm].code;if(payMap[nm].bal)pay[nm].bal=payMap[nm].bal;});DB[payKey()]=pay;DB[payKey()+'|teacher']='Admin - From Upload';saveDBPath(payKey(),pay);saveDBPath(payKey()+'|teacher','Admin - From Upload');}recordAudit('Uploaded Excel Students','+'+res.accepted.length+' to '+document.getElementById('gClass').value);renderAdmin();document.getElementById('excelFile').value='';done('Saved '+res.accepted.length+' new names (Sorted A-Z) to Cloud.');};var parseRow=function(row){var n=cleanName(row[1]||row[0]||row[2]);if(!n)return null;var code='',bal='';if(row[1]!==undefined&&cleanName(row[1])){code=row[2]!==undefined?String(row[2]).trim():'';bal=row[3]!==undefined?String(row[3]).trim():'';}else{code=row[1]!==undefined?String(row[1]).trim():'';bal=row[2]!==undefined?String(row[2]).trim():'';}if(code==='Pay Code'||code==='PAY CODE')code='';if(bal==='Fees Bal'||bal==='FEES BAL')bal='';return{name:n,code:code,bal:bal};};if(name.indexOf('.xlsx')>=0||name.indexOf('.xls')>=0){var r=new FileReader();r.onload=function(e){try{var wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});var ws=wb.Sheets[wb.SheetNames[0]];var rows=XLSX.utils.sheet_to_json(ws,{header:1});var names=[];var payMap={};rows.forEach(function(row){var p=parseRow(row);if(p){names.push(p.name);if(p.code||p.bal)payMap[p.name]={code:p.code,bal:p.bal};}});handleNames(names,payMap);}catch(err){done('Could not read Excel',true);}};r.readAsArrayBuffer(f);return;}else{var r2=new FileReader();r2.onload=function(e){var lines=e.target.result.split('\n');var names=[];var payMap={};lines.forEach(function(l){var cols=l.split(',');var p=parseRow(cols);if(p){names.push(p.name);if(p.code||p.bal)payMap[p.name]={code:p.code,bal:p.bal};}});handleNames(names,payMap);};r2.readAsText(f);return;}}
 function saveFromPaste(){if(!isAnyAdminRole())return showToast('Admin only','err');var btn=document.getElementById('savePasteBtn');btn.innerText='Saving...';btn.disabled=true;var done=function(msg,isErr){btn.innerText='SAVE PASTED NAMES';btn.disabled=false;if(msg)showToast(msg,isErr?'err':'ok');};var txt=document.getElementById('pasteNames').value.trim();if(!txt){done('1. Paste names first',true);return;}var raw=txt.split('\n').map(function(s){return cleanName(s);}).filter(Boolean);if(!raw.length){done('No valid names',true);return;}var res=filterNewNames(raw);if(!res.accepted.length){alert('No new names. All similar:\n'+res.rejected.join('\n'));done();document.getElementById('pasteNames').value='';return;}DB[studentKey()]=res.allChecked;saveDBPath(studentKey(),res.allChecked);recordAudit('Pasted Student Names','+'+res.accepted.length+' to '+document.getElementById('gClass').value);renderAdmin();document.getElementById('pasteNames').value='';done('Saved '+res.accepted.length+' names (Sorted A-Z) to Cloud.');}
-
 function renderAdmin(){
   updatePromoteLabels();
   updateMarkLockUI();
@@ -1521,7 +1507,6 @@ function renderAdmin(){
   renderAuditLog();
   if(typeof renderMaterialsList==='function')renderMaterialsList();
 }
-
 function allowedSubjects(){return teacherSubjectsForClass(CURRENT_TEACHER,document.getElementById('gClass').value);}
 function jumpNextInput(cur){var all=document.querySelectorAll('.m-inp');for(var i=0;i<all.length;i++){if(all[i]===cur&&i+1<all.length){all[i+1].focus();all[i+1].select();break;}}}
 function updateTeacherProgress(subj){var box=document.getElementById('teacherProgressBox');if(!box)return;var st=getEligibleStudents(subj);var withM=0;st.forEach(function(n){if(hasStudentMark(n,subj))withM++;});var withoutM=Math.max(0,st.length-withM);var optNote=(isOptionalSubject(subj)&&st.length===0)?' <span style="color:#b45309">(Optional subject: no students allocated yet)</span>':'';box.innerHTML='<b>'+escHtml(subj)+' Progress:</b> <span style="color:#166534;font-weight:bold">'+withM+' With Marks</span> &nbsp;|&nbsp; <span style="color:#991b1b;font-weight:bold">'+withoutM+' Missing</span> (Allocated: '+st.length+')'+optNote;}
@@ -1540,7 +1525,6 @@ function markAdminMarksDirty(){DIRTY_ADMIN_MARKS=true;var bar=document.getElemen
 function commitAdminMarks(){if(!isAnyAdminRole())return showToast('Admin only','err');if(isMarksLocked())return showToast('Marks are locked for this term. Unlock first.','err');var subj=document.getElementById('adminSubject').value;var k=key()+'|'+subj+'|marks';DB[k+'|teacher']='Admin';saveDBPath(k,DB[k]||{});saveDBPath(k+'|teacher','Admin');recordAudit('Saved Admin Marks',document.getElementById('gClass').value+' '+subj+' ('+getDisplayTerm()+')');DIRTY_ADMIN_MARKS=false;var bar=document.getElementById('marksUnsavedBar');if(bar)bar.classList.add('hidden');renderSubmissionStatus();showToast('Admin marks for '+subj+' saved to Cloud!','ok');}
 function renderAdminMarks(){var locked=isMarksLocked();var disAttr=locked?' disabled':'';var q=(document.getElementById('searchAdminPay')?document.getElementById('searchAdminPay').value:'').trim().toUpperCase();var sel=document.getElementById('adminSubject');if(!sel)return;var subj=sel.value;var area=document.getElementById('adminMarkArea');if(!area)return;var st=getEligibleStudents(subj);var marks=DB[key()+'|'+subj+'|marks']||{};var tt=termType();var head=tt==='SINGLE_20'?'<th>MID (X/20)</th>':tt==='S4_100'?'<th>SCORE (X/100)</th>':'<th>CA (X/20)</th><th>EOT (X/80)</th>';var html='<table><tr><th>No.</th><th>Student</th>'+head+'<th>Total</th></tr>';if(!st.length){html+='<tr><td colspan="5">'+(isOptionalSubject(subj)?'No students allocated for '+escHtml(subj)+' yet.':'No students in class.')+'</td></tr>';}st.forEach(function(n,i){if(q&&n.indexOf(q)<0)return;var m=marks[n]||{};var safe=n.replace(/\\/g,'\\\\').replace(/'/g,"\\'");var tid='atot_'+i;if(tt==='SINGLE_20'){html+='<tr><td>'+(i+1)+'</td><td>'+escHtml(n)+'</td><td><input class="m-inp" type="number" min="0" max="20" value="'+(isFilled(m.single)?m.single:'')+'"'+disAttr+' oninput="editAdminMark(\''+safe+'\',\'single\',this,\''+tid+'\',20,\''+subj+'\')"></td><td id="'+tid+'">'+(isFilled(m.single)?m.single:'')+'</td></tr>';}else if(tt==='S4_100'){html+='<tr><td>'+(i+1)+'</td><td>'+escHtml(n)+'</td><td><input class="m-inp" type="number" min="0" max="100" value="'+(isFilled(m.score)?m.score:'')+'"'+disAttr+' oninput="editAdminMark(\''+safe+'\',\'score\',this,\''+tid+'\',100,\''+subj+'\')"></td><td id="'+tid+'">'+(isFilled(m.score)?m.score:'')+'</td></tr>';}else{html+='<tr><td>'+(i+1)+'</td><td>'+escHtml(n)+'</td><td><input class="m-inp" type="number" min="0" max="20" value="'+(isFilled(m.ca)?m.ca:'')+'"'+disAttr+' oninput="editAdminMark(\''+safe+'\',\'ca\',this,\''+tid+'\',20,\''+subj+'\')"></td><td><input class="m-inp" type="number" min="0" max="80" value="'+(isFilled(m.eot)?m.eot:'')+'"'+disAttr+' oninput="editAdminMark(\''+safe+'\',\'eot\',this,\''+tid+'\',80,\''+subj+'\')"></td><td id="'+tid+'">'+((isFilled(m.ca)&&isFilled(m.eot))?(Number(m.ca)+Number(m.eot)):'')+'</td></tr>';}});html+='</table>';area.innerHTML=html;}
 function editAdminMark(name,field,inp,tid,max,subj){if(!isAnyAdminRole())return;if(isMarksLocked()){inp.value='';return showToast('Marks are locked for this term.','err');}var raw=inp.value;var k=key()+'|'+subj+'|marks';var marks=DB[k]||{};if(raw===''){if(marks[name])delete marks[name][field];DB[k]=marks;var c0=document.getElementById(tid);if(c0)c0.innerText='';markAdminMarksDirty();return;}var val=Number(raw);if(isNaN(val)||val>max||val<0){showToast('Invalid mark! Maximum allowed is '+max+'.','err');inp.value='';if(marks[name])delete marks[name][field];DB[k]=marks;var c1=document.getElementById(tid);if(c1)c1.innerText='';markAdminMarksDirty();return;}if(!marks[name])marks[name]={};marks[name][field]=val;DB[k]=marks;var cell=document.getElementById(tid);if(cell){if(field==='single'||field==='score')cell.innerText=val;else{var m=marks[name];cell.innerText=(isFilled(m.ca)&&isFilled(m.eot))?(Number(m.ca)+Number(m.eot)):'';}}markAdminMarksDirty();if((max<=80&&raw.length>=2)||(max===100&&(raw.length>=3||(raw.length===2&&val>10)))){jumpNextInput(inp);}}
-
 function switchToAllocatedClass(){
   var ctCls=getAllocatedClassForTeacher(CURRENT_TEACHER);
   if(!ctCls)return;
@@ -1550,7 +1534,6 @@ function switchToAllocatedClass(){
   if(ok)renderTeacher();
   renderClassTeacherWorkspace();
 }
-
 function renderClassTeacherWorkspace(){
   var sec=document.getElementById('classTeacherSection');
   if(!sec)return;
@@ -1561,31 +1544,24 @@ function renderClassTeacherWorkspace(){
   document.getElementById('ctTitle').innerText='🏅 CLASS TEACHER WORKSPACE - '+ctCls;
   document.getElementById('ctAllocatedBanner').innerText='Allocated Class: '+ctCls+' | Year: '+document.getElementById('gYear').value+' | Term: '+getDisplayTerm();
   document.getElementById('ctClassSwitchWrap').classList.toggle('hidden',activeCls===ctCls);
-
   updatePromoteLabels();
   renderCTPayCodeArea();
-
   var optSel=document.getElementById('ctOptSubject');
   var prevOpt=optSel.value;
   optSel.innerHTML=OPTIONAL_SUBJECTS.map(function(s){return '<option value="'+s+'">'+s+' ('+escHtml((SUBJ_INFO[s]&&SUBJ_INFO[s].name)||s)+')</option>';}).join('');
   if(prevOpt&&OPTIONAL_SUBJECTS.indexOf(prevOpt)>=0)optSel.value=prevOpt;
   loadOptionalSubjectEditor(true);
   renderOptionalStatusSummary(ctCls);
-
   var subArea=document.getElementById('ctSubmissionStatusArea');
   if(subArea)subArea.innerHTML=buildSubmissionTrackerHTMLForClass(ctCls);
-
   renderCTPhotoStudentList(ctCls);
-
   var rSel=document.getElementById('ctReportStudent');
   var prevRep=rSel.value;
   var stList=getStudentsForClass(ctCls);
   rSel.innerHTML=stList.map(function(n){return '<option>'+escHtml(n)+'</option>';}).join('');
   if(prevRep&&stList.indexOf(prevRep)>=0)rSel.value=prevRep;
-
   renderClassNoticeBoard(ctCls);
 }
-
 function loadOptionalSubjectEditor(collapsePicker){
   var ctCls=getAllocatedClassForTeacher(CURRENT_TEACHER);
   if(!ctCls)return;
@@ -1599,7 +1575,6 @@ function loadOptionalSubjectEditor(collapsePicker){
     toggleOptStudentBoxes();
   }
 }
-
 function buildOptionalCheckboxList(cls,selectedList){
   var box=document.getElementById('ctOptCheckboxList');
   if(!box)return;
@@ -1610,17 +1585,14 @@ function buildOptionalCheckboxList(cls,selectedList){
     return '<label style="display:block;padding:3px 2px;font-size:14px"><input type="checkbox" class="check ct-opt-cb" data-idx="'+i+'"'+checked+'> '+(i+1)+'. '+escHtml(n)+'</label>';
   }).join('');
 }
-
 function toggleOptStudentBoxes(){
   var mode=document.getElementById('ctOptMode').value;
   document.getElementById('ctOptStudentPicker').classList.toggle('hidden',mode!=='SELECTED');
 }
-
 function setAllOptCheckboxes(state){
   var cbs=document.querySelectorAll('.ct-opt-cb');
   for(var i=0;i<cbs.length;i++)cbs[i].checked=state;
 }
-
 function saveOptionalAllocation(){
   var ctCls=getAllocatedClassForTeacher(CURRENT_TEACHER);
   if(!ctCls)return showToast('Not Class Teacher for any class','err');
@@ -1644,27 +1616,33 @@ function saveOptionalAllocation(){
     candidateMap[k]={mode:curMap[k].mode||'NONE',students:Array.isArray(curMap[k].students)?curMap[k].students.slice():[]};
   });
   candidateMap[subj]={mode:mode,students:chosen};
-
-  if(ctCls==='S.3'||ctCls==='S.4'){
-    var overLimit=[];
-    st.forEach(function(studentName){
-      var optCount=0;
-      OPTIONAL_SUBJECTS.forEach(function(optSubj){
-        var cObj=candidateMap[optSubj];
-        if(!cObj)return;
-        if(cObj.mode==='ALL'||(cObj.mode==='SELECTED'&&(cObj.students||[]).indexOf(studentName)>=0)){
-          optCount++;
-        }
-      });
-      if(optCount>2){
-        overLimit.push(studentName+' ('+optCount+' optionals)');
+  var isUpperClass=(ctCls==='S.3'||ctCls==='S.4');
+  var isLowerClass=(ctCls==='S.1'||ctCls==='S.2');
+  var minTotalSubjects=COMPULSORY_SUBJECTS.length+1; // 7 compulsory + at least 1 optional = 8 subjects
+  var underMinStudents=[];
+  var overLimit=[];
+  st.forEach(function(studentName){
+    var optCount=0;
+    OPTIONAL_SUBJECTS.forEach(function(optSubj){
+      var cObj=candidateMap[optSubj];
+      if(!cObj)return;
+      if(cObj.mode==='ALL'||(cObj.mode==='SELECTED'&&(cObj.students||[]).indexOf(studentName)>=0)){
+        optCount++;
       }
     });
-    if(overLimit.length>0){
-      return showToast(ctCls+' allows at most 2 optional subjects per student. Exceeded by: '+overLimit.slice(0,4).join(', ')+(overLimit.length>4?'...':''),'err');
+    if(isUpperClass&&optCount>2){
+      overLimit.push(studentName+' ('+optCount+' optionals)');
     }
+    if(isLowerClass&&(COMPULSORY_SUBJECTS.length+optCount)<minTotalSubjects){
+      underMinStudents.push(studentName+' ('+(COMPULSORY_SUBJECTS.length+optCount)+' subjects)');
+    }
+  });
+  if(overLimit.length>0){
+    return showToast(ctCls+' allows at most 2 optional subjects per student. Exceeded by: '+overLimit.slice(0,4).join(', ')+(overLimit.length>4?'...':''),'err');
   }
-
+  if(isLowerClass&&underMinStudents.length>0){
+    return showToast(ctCls+' requires at least 8 subjects together with the 7 compulsory ones. Below 8: '+underMinStudents.slice(0,4).join(', ')+(underMinStudents.length>4?'...':''),'err');
+  }
   DB[oKey]=candidateMap;
   saveDBPath(oKey,candidateMap);
   recordAudit('Updated Optional Allocation',ctCls+' '+subj+' -> '+mode);
@@ -1677,7 +1655,6 @@ function saveOptionalAllocation(){
   var desc=mode==='ALL'?'ALL students':(mode==='NONE'?'0 students (unallocated)':chosen.length+' selected students');
   showToast(subj+' in '+ctCls+' saved ('+desc+'). List collapsed.','ok');
 }
-
 function renderOptionalStatusSummary(cls){
   var el=document.getElementById('ctOptStatusList');
   if(!el)return;
@@ -1689,7 +1666,6 @@ function renderOptionalStatusSummary(cls){
   });
   el.innerHTML='<b>Current Optional Allocations ('+escHtml(cls)+'):</b><br><div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">'+items.join(' ')+'</div>';
 }
-
 function renderCTPhotoStudentList(ctCls){
   var sel=document.getElementById('ctPhotoStudent');
   if(!sel)return;
@@ -1699,7 +1675,6 @@ function renderCTPhotoStudentList(ctCls){
   if(prev&&st.indexOf(prev)>=0)sel.value=prev;
   renderCTPhotoPreview();
 }
-
 function renderCTPhotoPreview(){
   var ctCls=getAllocatedClassForTeacher(CURRENT_TEACHER);
   var sel=document.getElementById('ctPhotoStudent');
@@ -1713,7 +1688,6 @@ function renderCTPhotoPreview(){
   }
   if(msg)msg.innerText=cur?'✅ Photo saved for '+sel.value:'No photo yet for '+(sel.value||'');
 }
-
 function previewCTPhotoUpload(){
   var f=document.getElementById('ctPhotoFile').files[0];
   if(!f)return;
@@ -1735,7 +1709,6 @@ function previewCTPhotoUpload(){
   };
   r.readAsDataURL(f);
 }
-
 function saveCTStudentPhoto(){
   var ctCls=getAllocatedClassForTeacher(CURRENT_TEACHER);
   if(!ctCls)return showToast('Not Class Teacher for any class','err');
@@ -1754,7 +1727,6 @@ function saveCTStudentPhoto(){
   showToast('Photo saved for '+name+' ('+ctCls+')!','ok');
   renderCTPhotoPreview();
 }
-
 function deleteCTStudentPhoto(){
   var ctCls=getAllocatedClassForTeacher(CURRENT_TEACHER);
   if(!ctCls)return showToast('Not Class Teacher for any class','err');
@@ -1769,18 +1741,15 @@ function deleteCTStudentPhoto(){
   showToast('Photo deleted','ok');
   renderCTPhotoPreview();
 }
-
 function closeReportPreview(boxId){
   var box=document.getElementById(boxId);
   if(box){box.classList.add('hidden');box.innerHTML='';}
 }
-
 function wrapPreviewWithCloseBar(boxId,titleLabel,innerHtml){
   var topBar='<div class="preview-close-bar"><span>Preview: <b>'+escHtml(titleLabel)+'</b></span><button type="button" class="btn red inline-btn" onclick="closeReportPreview(\''+boxId+'\')">✖ CLOSE PREVIEW</button></div>';
   var botBar='<div class="preview-close-bar" style="margin-top:10px"><span>End of Preview</span><button type="button" class="btn red inline-btn" onclick="closeReportPreview(\''+boxId+'\')">✖ CLOSE PREVIEW</button></div>';
   return topBar+innerHtml+botBar;
 }
-
 function buildPrintHeader(titleText,subtitleText){
   return '<div class="print-brand-header">'
     +'<img class="print-brand-logo" src="logo.png" alt="Amega Badge" onerror="this.style.visibility=\'hidden\'">'
@@ -1788,23 +1757,22 @@ function buildPrintHeader(titleText,subtitleText){
     +'<img class="print-brand-axada" src="axada.png" alt="AXADA" onerror="this.style.visibility=\'hidden\'">'
     +'</div>';
 }
-
 function buildPrintFooter(){
   return '<div class="print-brand-footer">'
     +'<span style="display:inline-flex;align-items:center;gap:4px"><img src="logo.png" style="width:18px;height:18px;border-radius:50%;object-fit:contain" onerror="this.style.display=\'none\'"> AMEGA HIGH SCHOOL • AMURIA • BE FAITHFUL</span>'
     +'<span style="display:inline-flex;align-items:center;gap:4px">Powered by AXADA™ <img src="axada.png" style="width:28px;height:16px;object-fit:contain" onerror="this.style.display=\'none\'"></span>'
     +'</div>';
 }
-
 function buildReportHTMLForClass(cls,sel,ranksMap,beginsVal,endsVal){
   var pay=(DB[payKeyForClass(cls)]||{})[sel]||{};
   var ranks=ranksMap||getClassRankings(cls);
   var pos=ranks[sel]||1;
   var snoStr='AHS/'+cls+'/'+String(pos).padStart(3,'0');
   var term=document.getElementById('gTerm').value;
-  if(cls==='S.4'&&(term.indexOf('MOCK')>=0||term.indexOf('UNEB')>=0)){
+  if(cls==='S.4'){
     var cMock='';try{cMock=localStorage.getItem('AMEGA_MOCK_'+keyForClass(cls))||'';}catch(e){}
     if(cMock.trim())term=cMock.trim();
+    else if(term==='CUSTOM / OPEN TERM')term='S.4 TERM';
   }
   var yr=document.getElementById('gYear').value;
   var title=cls+' '+term+' ASSESSMENT REPORT CARD-'+yr;
@@ -1844,7 +1812,6 @@ function buildReportHTMLForClass(cls,sel,ranksMap,beginsVal,endsVal){
   var avgCells=(tt==='SINGLE_20' ? '<td style="border:1px solid #999;padding:5px 5px;text-align:center"><b>'+escHtml(avg3)+'</b></td><td style="border:1px solid #999;padding:5px 5px;text-align:center"><b>'+escHtml(avg100)+'</b></td>' : tt==='S4_100' ? '<td style="border:1px solid #999;padding:5px 5px;text-align:center"><b>'+escHtml(avg100)+'</b></td>' : '<td style="border:1px solid #999;padding:5px 5px"></td><td style="border:1px solid #999;padding:5px 5px"></td><td style="border:1px solid #999;padding:5px 5px;text-align:center"><b>'+escHtml(avg100)+'</b></td>');
   return '<div class="rc" style="font-family:Times New Roman,serif;color:#000"><div style="position:relative;height:100%;box-sizing:border-box;border:4px solid #F5B800;padding:3px;overflow:hidden"><img src="report-bg.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:0" onerror="this.style.display=\'none\'"><div style="position:relative;z-index:1;height:100%;box-sizing:border-box;border:2px solid #F5B800;padding:10px 12px 8px;display:flex;flex-direction:column;justify-content:space-between"><div><div style="text-align:center;position:relative"><h1 style="color:#2E6BD6;font-size:34px;margin:0;letter-spacing:1px;line-height:1.1">AMEGA HIGH SCHOOL</h1><img src="logo.png" style="width:82px;height:82px;object-fit:contain;margin:3px auto;display:block" onerror="this.style.display=\'none\'">'+photoHTML+'<p style="color:#2E6BD6;font-size:16px;margin:2px 0">Mixed Day and Boarding Senior Secondary School.</p><p style="color:#2E6BD6;font-size:15px;margin:1px 0">P.O Box 291438, Soroti</p><p style="color:#2E6BD6;font-size:15px;margin:1px 0">Email: jalpha31@gmail.com</p><p style="color:#2E6BD6;font-size:15px;margin:1px 0">Tell: 0777669467/0786363415/0704021725</p></div><div style="border-top:4px solid #F5B800;margin:8px -12px 0;padding:8px 8px 0;text-align:center"><div style="color:#1e3a8a;font-size:18px;font-weight:bold;text-transform:uppercase">'+escHtml(title)+'</div><div style="color:#1e3a8a;font-size:19px;font-weight:bold;margin:5px 0">STUDENT\u2019S NAME: <span style="color:#00AEEF">'+escHtml(sel)+'</span></div><div style="color:#1e3a8a;font-size:14.5px;margin-bottom:6px">S/N0: <span style="color:red">'+escHtml(snoStr)+'</span> &nbsp; PAYMENT CODE: <span style="color:red">'+escHtml(pay.code||'')+'</span> &nbsp; FEES BALANCE: <span style="color:red">'+escHtml(pay.bal||'0')+'</span></div><table style="width:98%;margin:6px auto 0;border-collapse:collapse;font-family:Times New Roman,serif;font-size:13px"><tr><th style="border:1px solid #999;padding:5px 5px;text-align:center">CODE</th><th style="border:1px solid #999;padding:5px 6px">SUBJECT</th>'+headCols+'<th style="border:1px solid #999;padding:5px 5px;text-align:center">GRADE</th><th style="border:1px solid #999;padding:5px 6px">DESCRIPTOR</th><th style="border:1px solid #999;padding:5px 5px;text-align:center">IN</th></tr>'+rows+'<tr><td style="border:1px solid #999;padding:5px 5px"></td><td style="border:1px solid #999;padding:5px 6px"><b>AVERAGE SCORE</b></td>'+avgCells+'<td style="border:1px solid #999;padding:5px 5px"></td><td style="border:1px solid #999;padding:5px 6px"></td><td style="border:1px solid #999;padding:5px 5px"></td></tr></table></div></div><div><table class="grade-tbl" style="width:74%;border-collapse:collapse;margin:8px auto 4px;font-size:12.5px"><tr><td style="border:1px solid #000;padding:4px;text-align:center"><b>SCORE<br>RANGE</b></td><td style="border:1px solid #000;padding:4px;text-align:center"><b>80-100</b></td><td style="border:1px solid #000;padding:4px;text-align:center"><b>70-79</b></td><td style="border:1px solid #000;padding:4px;text-align:center"><b>50-69</b></td><td style="border:1px solid #000;padding:4px;text-align:center"><b>40-49</b></td><td style="border:1px solid #000;padding:4px;text-align:center"><b>0-39</b></td></tr><tr><td style="border:1px solid #000;padding:4px;text-align:center"><b>GRADES</b></td><td style="border:1px solid #000;padding:4px;text-align:center"><b>A</b></td><td style="border:1px solid #000;padding:4px;text-align:center"><b>B</b></td><td style="border:1px solid #000;padding:4px;text-align:center"><b>C</b></td><td style="border:1px solid #000;padding:4px;text-align:center"><b>D</b></td><td style="border:1px solid #000;padding:4px;text-align:center"><b>E</b></td></tr></table><p style="text-align:center;color:#1e3a8a;font-weight:bold;font-size:12.5px;margin:4px 0">A: EXCEPTIONAL &nbsp; B: OUTSTANDING &nbsp; C: SATISFACTORY &nbsp; D: BASIC &nbsp; E: ELEMENTARY</p><div style="font-size:13.5px;line-height:1.8;text-align:left;margin-top:6px"><div>Class Teacher\u2019s Remarks: <span style="color:#00AEEF;font-style:italic">'+escHtml(rem.ct)+'</span><span style="float:right;color:#1e3a8a">SIGN: ........................</span></div><div>Head teacher\u2019s remarks: <span style="color:#1e3a8a">'+escHtml(rem.ht)+'</span><span style="float:right;color:#1e3a8a">SIGN: ........................</span></div><div style="text-align:center;margin-top:5px">Next term begins on: <span style="color:red">'+begins+'</span> &nbsp; and ends on: <span style="color:red">'+ends+'</span></div></div><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px"><img src="axada.png" style="width:85px;height:48px;object-fit:contain" onerror="this.style.display=\'none\'"><div style="text-align:center;color:red;font-weight:bold;font-size:11px;flex:1">* Invalid without the School Original Stamp*</div><div style="width:85px"></div></div></div></div></div></div>';
 }
-
 function buildMidtermHalfHTMLForClass(cls,sel,ranksMap,beginsVal,endsVal){
   var pay=(DB[payKeyForClass(cls)]||{})[sel]||{};
   var ranks=ranksMap||getClassRankings(cls);
@@ -1874,7 +1841,6 @@ function buildMidtermHalfHTMLForClass(cls,sel,ranksMap,beginsVal,endsVal){
   var photoHTML=ph?'<img src="'+ph+'" style="position:absolute;top:1px;right:4px;width:44px;height:52px;object-fit:cover;border:1px solid #999;background:#fff">':'<div style="position:absolute;top:1px;right:4px;width:44px;height:52px;border:1px solid #999;background:#fff;display:flex;align-items:center;justify-content:center;font-size:7px;color:#999;font-family:Arial">PHOTO</div>';
   return '<div class="mid-half" style="font-family:Times New Roman,serif;color:#000"><div style="position:relative;height:100%;box-sizing:border-box;border:3px solid #F5B800;padding:2px;overflow:hidden"><img src="report-bg.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:0" onerror="this.style.display=\'none\'"><div style="position:relative;z-index:1;height:100%;box-sizing:border-box;border:1.5px solid #F5B800;padding:3px 8px 2px;display:flex;flex-direction:column;justify-content:space-between"><div><div style="text-align:center;position:relative;min-height:50px"><h1 style="color:#2E6BD6;font-size:16.5px;margin:0;line-height:1.05;letter-spacing:.5px">AMEGA HIGH SCHOOL</h1><img src="logo.png" style="width:26px;height:26px;object-fit:contain;margin:1px auto;display:block" onerror="this.style.display=\'none\'">'+photoHTML+'<p style="color:#2E6BD6;font-size:7.6px;margin:0;line-height:1.1">Mixed Day and Boarding Senior Secondary School. | P.O Box 291438, Soroti | Email: jalpha31@gmail.com | Tell: 0777669467/0786363415/0704021725</p></div><div style="border-top:2px solid #F5B800;margin:2px -8px 0;padding:2px 6px 0;text-align:center"><div style="color:#1e3a8a;font-size:9.6px;font-weight:bold;text-transform:uppercase;line-height:1.1">'+escHtml(title)+'</div><div style="color:#1e3a8a;font-size:9.8px;font-weight:bold;margin:1px 0;line-height:1.15">STUDENT\u2019S NAME: <span style="color:#00AEEF">'+escHtml(sel)+'</span> &nbsp;|&nbsp; <span style="font-size:8.4px;font-weight:normal">S/N0: <span style="color:red">'+escHtml(snoStr)+'</span> &nbsp; PAYMENT CODE: <span style="color:red">'+escHtml(pay.code||'')+'</span> &nbsp; FEES BALANCE: <span style="color:red">'+escHtml(pay.bal||'0')+'</span></span></div><table style="width:97%;margin:3px auto 2px;border-collapse:collapse;font-size:9px"><tr><th style="border:1px solid #888;padding:2.3px 4px;text-align:center">CODE</th><th style="border:1px solid #888;padding:2.3px 5px">SUBJECT</th><th style="border:1px solid #888;padding:2.3px 4px;text-align:center">SCORE (X/3)</th><th style="border:1px solid #888;padding:2.3px 4px;text-align:center">SCORE (X/100)</th><th style="border:1px solid #888;padding:2.3px 4px;text-align:center">GRADE</th><th style="border:1px solid #888;padding:2.3px 5px">DESCRIPTOR</th><th style="border:1px solid #888;padding:2.3px 4px;text-align:center">IN</th></tr>'+rows+'<tr><td style="border:1px solid #888;padding:2.3px 4px"></td><td style="border:1px solid #888;padding:2.3px 5px;font-size:9px"><b>AVERAGE SCORE</b></td><td style="border:1px solid #888;padding:2.3px 4px;text-align:center;font-size:9px"><b>'+escHtml(avg3)+'</b></td><td style="border:1px solid #888;padding:2.3px 4px;text-align:center;font-size:9px"><b>'+escHtml(avg100)+'</b></td><td style="border:1px solid #888;padding:2.3px 4px"></td><td style="border:1px solid #888;padding:2.3px 5px"></td><td style="border:1px solid #888;padding:2.3px 4px"></td></tr></table></div></div><div style="text-align:center;margin-top:2px;font-size:7.8px;line-height:1.22"><table class="mid-grade-tbl" style="width:76%;margin:2px auto;border-collapse:collapse;font-size:7.6px;line-height:1.12"><tr><td style="border:1px solid #000;padding:1.8px 2px;text-align:center"><b>RANGE</b></td><td style="border:1px solid #000;padding:1.8px 2px;text-align:center"><b>80-100</b></td><td style="border:1px solid #000;padding:1.8px 2px;text-align:center"><b>70-79</b></td><td style="border:1px solid #000;padding:1.8px 2px;text-align:center"><b>50-69</b></td><td style="border:1px solid #000;padding:1.8px 2px;text-align:center"><b>40-49</b></td><td style="border:1px solid #000;padding:1.8px 2px;text-align:center"><b>0-39</b></td></tr><tr><td style="border:1px solid #000;padding:1.8px 2px;text-align:center"><b>GRADE</b></td><td style="border:1px solid #000;padding:1.8px 2px;text-align:center"><b>A</b></td><td style="border:1px solid #000;padding:1.8px 2px;text-align:center"><b>B</b></td><td style="border:1px solid #000;padding:1.8px 2px;text-align:center"><b>C</b></td><td style="border:1px solid #000;padding:1.8px 2px;text-align:center"><b>D</b></td><td style="border:1px solid #000;padding:1.8px 2px;text-align:center"><b>E</b></td></tr></table><div style="color:#1e3a8a;font-weight:bold;font-size:6.8px;line-height:1.12">A:EXCEPTIONAL B:OUTSTANDING C:SATISFACTORY D:BASIC E:ELEMENTARY</div><div style="width:95%;margin:1px auto 0;text-align:left"><div>Class Teacher\u2019s Remarks: <span style="color:#00AEEF;font-style:italic">'+escHtml(rem.ct)+'</span> <span style="float:right;color:#1e3a8a">SIGN: ..............</span></div><div>Head teacher\u2019s remarks: <span style="color:#1e3a8a">'+escHtml(rem.ht)+'</span> <span style="float:right;color:#1e3a8a">SIGN: ..............</span></div></div><div style="display:flex;align-items:center;justify-content:space-between;width:95%;margin:1px auto 0"><img src="axada.png" style="width:38px;height:18px;object-fit:contain" onerror="this.style.display=\'none\'"><span>Next term begins on: <span style="color:red">'+begins+'</span> &nbsp; Ends on: <span style="color:red">'+ends+'</span></span><span style="color:red;font-weight:bold;font-size:6.8px">* Invalid without Original Stamp *</span></div></div></div></div></div>';
 }
-
 function renderCTReportPreview(){
   var box=document.getElementById('ctReportPreview');
   if(!box)return;
@@ -1894,7 +1860,6 @@ function renderCTReportPreview(){
   box.innerHTML=wrapPreviewWithCloseBar('ctReportPreview',sel,rawHtml);
   box.classList.remove('hidden');
 }
-
 function printCTOneReport(){
   var ctCls=getAllocatedClassForTeacher(CURRENT_TEACHER);
   var st=getStudentsForClass(ctCls);
@@ -1907,7 +1872,6 @@ function printCTOneReport(){
   closeReportPreview('ctReportPreview');
   triggerPrint(termTypeForClass(ctCls)==='SINGLE_20' ? '<div style="width:210mm">'+buildMidtermHalfHTMLForClass(ctCls,sel,ranks,b,e)+'</div>' : buildReportHTMLForClass(ctCls,sel,ranks,b,e));
 }
-
 function printCTAllReports(){
   var ctCls=getAllocatedClassForTeacher(CURRENT_TEACHER);
   if(!ctCls||!getStudentsForClass(ctCls).length)return showToast('No students in '+ctCls,'err');
@@ -1927,7 +1891,6 @@ function printCTAllReports(){
     triggerPrint(ordered.map(function(n){return buildReportHTMLForClass(ctCls,n,ranks,b,e);}).join(''));
   }
 }
-
 function computeSummaryDataForClass(cls){
   var students=getStudentsForClass(cls);
   var gradesList=['A','B','C','D','E'];
@@ -1936,7 +1899,6 @@ function computeSummaryDataForClass(cls){
     matrix[g]={};
     SUBJECTS.forEach(function(s){matrix[g][s]=0;});
   });
-
   var subjStats=SUBJECTS.map(function(s){
     var counts={A:0,B:0,C:0,D:0,E:0};
     var totalScore=0;
@@ -1962,46 +1924,39 @@ function computeSummaryDataForClass(cls){
       weightedPass:weightedPass
     };
   });
-
   var rankInfo=getSortedRankedStudentsForClass(cls);
   var rankedStudents=rankInfo.sortedNames.map(function(stu){
-    var gCounts={A:0,B:0,C:0,D:0,E:0};
+    var gCounts=getStudentGradeCountsForClass(cls,stu);
+    var subjGrades={};
     SUBJECTS.forEach(function(s){
       var t=totalForClass(cls,stu,s);
-      if(t!==''){
-        var gr=gradeFor(Number(t))[0];
-        gCounts[gr]++;
-      }
+      subjGrades[s]=t!==''?gradeFor(Number(t))[0]:'';
     });
     return{
       name:stu,
       rank:rankInfo.ranks[stu],
       avg:computeStudentAverageForClass(cls,stu),
-      counts:gCounts
+      counts:gCounts,
+      subjGrades:subjGrades
     };
   });
-
   var activeSubjects=subjStats.filter(function(item){return item.scoredCount>0;});
   var best5=activeSubjects.slice().sort(function(a,b){
     if(Math.abs(b.avg-a.avg)>1e-9)return b.avg-a.avg;
     return b.weightedPass-a.weightedPass;
   }).slice(0,5);
-
   var worst5=activeSubjects.slice().sort(function(a,b){
     if(Math.abs(a.avg-b.avg)>1e-9)return a.avg-b.avg;
     return a.weightedPass-b.weightedPass;
   }).slice(0,5);
-
   var best10=rankedStudents.slice(0,10);
   var last10=rankedStudents.length>10?rankedStudents.slice(-10):rankedStudents.slice();
-
   var gradeTotals={A:0,B:0,C:0,D:0,E:0};
   gradesList.forEach(function(g){
     var sum=0;
     SUBJECTS.forEach(function(s){sum+=matrix[g][s];});
     gradeTotals[g]=sum;
   });
-
   return{
     studentsCount:students.length,
     matrix:matrix,
@@ -2009,10 +1964,10 @@ function computeSummaryDataForClass(cls){
     best5:best5,
     worst5:worst5,
     best10:best10,
-    last10:last10
+    last10:last10,
+    rankedStudents:rankedStudents
   };
 }
-
 function formatGradeBreakdown(counts){
   var parts=[];
   ['A','B','C','D','E'].forEach(function(g){
@@ -2020,7 +1975,6 @@ function formatGradeBreakdown(counts){
   });
   return parts.length?parts.join(', '):'No grades';
 }
-
 function drawGradeChartOnCanvas(canvas,gradeTotals){
   if(!canvas)return;
   var ctx=canvas.getContext('2d');
@@ -2029,23 +1983,19 @@ function drawGradeChartOnCanvas(canvas,gradeTotals){
   ctx.clearRect(0,0,w,h);
   ctx.fillStyle='#ffffff';
   ctx.fillRect(0,0,w,h);
-
   var labels=['A','B','C','D','E'];
   var vals=labels.map(function(l){return gradeTotals[l]||0;});
   var rawMax=Math.max.apply(null,vals.concat([20]));
   var maxY=Math.max(20,Math.ceil(rawMax/20)*20);
-
   var padLeft=46,padRight=18,padTop=22,padBottom=34;
   var plotW=w-padLeft-padRight;
   var plotH=h-padTop-padBottom;
-
   ctx.strokeStyle='#cbd5e1';
   ctx.lineWidth=1;
   ctx.fillStyle='#334155';
   ctx.font='11px Arial';
   ctx.textAlign='right';
   ctx.textBaseline='middle';
-
   var steps=5;
   for(var i=0;i<=steps;i++){
     var yVal=Math.round((maxY/steps)*i);
@@ -2056,7 +2006,6 @@ function drawGradeChartOnCanvas(canvas,gradeTotals){
     ctx.stroke();
     ctx.fillText(String(yVal),padLeft-6,yPos);
   }
-
   ctx.strokeStyle='#1e3a8a';
   ctx.lineWidth=1.5;
   ctx.beginPath();
@@ -2064,37 +2013,43 @@ function drawGradeChartOnCanvas(canvas,gradeTotals){
   ctx.lineTo(padLeft,padTop+plotH);
   ctx.lineTo(padLeft+plotW,padTop+plotH);
   ctx.stroke();
-
   var barSlot=plotW/labels.length;
   var barW=Math.min(48,barSlot*0.48);
   var colors=['#1e3a8a','#059669','#0ea5e9','#d97706','#dc2626'];
-
   labels.forEach(function(lbl,idx){
     var v=vals[idx];
     var barH=(v/maxY)*plotH;
     var xPos=padLeft+idx*barSlot+(barSlot-barW)/2;
     var yPos=padTop+plotH-barH;
-
     ctx.fillStyle=colors[idx]||'#475569';
     ctx.fillRect(xPos,yPos,barW,barH);
-
     ctx.fillStyle='#0f172a';
     ctx.font='bold 11px Arial';
     ctx.textAlign='center';
     ctx.textBaseline='bottom';
     ctx.fillText(String(v),xPos+barW/2,yPos-2);
-
     ctx.font='bold 12px Arial';
     ctx.textBaseline='top';
     ctx.fillText(lbl,xPos+barW/2,padTop+plotH+6);
   });
-
   ctx.fillStyle='#1e3a8a';
   ctx.font='bold 11px Arial';
   ctx.textAlign='center';
   ctx.fillText('Grades',padLeft+plotW/2,h-12);
 }
-
+function buildGeneralClassPerformanceHTML(cls,term,yr,todayStr,data){
+  var subjCols=SUBJECTS.map(function(s){return '<th>'+s+'</th>';}).join('');
+  var bodyRows=data.rankedStudents.length
+    ? data.rankedStudents.map(function(st,idx){
+        var sCells=SUBJECTS.map(function(s){return '<td>'+escHtml(st.subjGrades[s]||'')+'</td>';}).join('');
+        return '<tr><td>'+(idx+1)+'</td><td class="stu-col">'+escHtml(st.name)+'</td><td>'+st.counts.A+'</td><td>'+st.counts.B+'</td><td>'+st.counts.C+'</td><td>'+st.counts.D+'</td><td>'+st.counts.E+'</td>'+sCells+'</tr>';
+      }).join('')
+    : '<tr><td colspan="'+(7+SUBJECTS.length)+'">No students in class.</td></tr>';
+  return '<div class="gen-perf-wrap">'
+    +'<div style="text-align:center;margin-bottom:6px"><h4 style="margin:0;color:#1e3a8a;font-size:14px">AMEGA HIGH SCHOOL</h4><div style="font-size:12px;font-weight:bold;color:#0f172a">'+escHtml(cls)+' '+escHtml(term)+'-'+escHtml(yr)+' DETAILED SUMMARY OF RESULTS</div><div style="font-size:11px;color:#475569">Date: '+escHtml(todayStr)+'</div></div>'
+    +'<div style="overflow-x:auto"><table class="gen-perf-tbl"><tr><th>#</th><th>STUDENT NAME</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th>'+subjCols+'</tr>'+bodyRows+'</table></div>'
+    +'</div>';
+}
 function buildSummaryHTMLForClass(cls,preparedBy,dosComment,hmComment,canvasId){
   var data=computeSummaryDataForClass(cls);
   var yr=document.getElementById('gYear').value;
@@ -2103,37 +2058,31 @@ function buildSummaryHTMLForClass(cls,preparedBy,dosComment,hmComment,canvasId){
   var prep=preparedBy||(CLASS_TEACHERS[ctKey(cls)]||'Class Teacher / Admin');
   var dos=dosComment||'..................................................';
   var hm=hmComment||'..................................................';
-
   var subjHeaders=SUBJECTS.map(function(s){return '<th>'+s+'</th>';}).join('');
   var gradeRows=['A','B','C','D','E'].map(function(g){
     var cells=SUBJECTS.map(function(s){return '<td>'+data.matrix[g][s]+'</td>';}).join('');
     return '<tr><td><b>'+g+'</b></td>'+cells+'<td><b>'+data.gradeTotals[g]+'</b></td></tr>';
   }).join('');
-
   var best5Html=data.best5.length
     ? data.best5.map(function(item,idx){
         return '<div class="sum-line">'+(idx+1)+'. <b>'+escHtml(item.subj)+'</b> - '+escHtml(formatGradeBreakdown(item.counts))+' <small>(Avg: '+item.avg.toFixed(1)+'%)</small></div>';
       }).join('')
     : '<div class="sum-line">No marks recorded yet.</div>';
-
   var worst5Html=data.worst5.length
     ? data.worst5.map(function(item,idx){
         return '<div class="sum-line">'+(idx+1)+'. <b>'+escHtml(item.subj)+'</b> - '+escHtml(formatGradeBreakdown(item.counts))+' <small>(Avg: '+item.avg.toFixed(1)+'%)</small></div>';
       }).join('')
     : '<div class="sum-line">No marks recorded yet.</div>';
-
   var best10Html=data.best10.length
     ? data.best10.map(function(st){
-        return '<div class="sum-line">'+st.rank+'. <b>'+escHtml(st.name)+'</b> - '+escHtml(formatGradeBreakdown(st.counts))+' <small>(Avg: '+st.avg.toFixed(1)+'%)</small></div>';
+        return '<div class="sum-line">'+st.rank+'. <b>'+escHtml(st.name)+'</b> - '+escHtml(formatGradeBreakdown(st.counts))+'</div>';
       }).join('')
     : '<div class="sum-line">No students in class.</div>';
-
   var last10Html=data.last10.length
     ? data.last10.map(function(st){
-        return '<div class="sum-line">'+st.rank+'. <b>'+escHtml(st.name)+'</b> - '+escHtml(formatGradeBreakdown(st.counts))+' <small>(Avg: '+st.avg.toFixed(1)+'%)</small></div>';
+        return '<div class="sum-line">'+st.rank+'. <b>'+escHtml(st.name)+'</b> - '+escHtml(formatGradeBreakdown(st.counts))+'</div>';
       }).join('')
     : '<div class="sum-line">No students in class.</div>';
-
   return '<div class="sum-sheet">'
     +buildPrintHeader(cls+' '+term+'-'+yr+' SUMMARY OF RESULTS','Date: '+todayStr+' | Students: '+data.studentsCount)
     +'<div style="overflow-x:auto"><table><tr><th>GRADES</th>'+subjHeaders+'<th>TOTAL</th></tr>'+gradeRows+'</table></div>'
@@ -2151,17 +2100,16 @@ function buildSummaryHTMLForClass(cls,preparedBy,dosComment,hmComment,canvasId){
     +'<div><b>DOS</b><br>Sign: ...........................<br>Date: ...........................</div>'
     +'<div><b>H/M</b><br>Sign: ...........................<br>Date: ...........................</div>'
     +'</div>'
+    +buildGeneralClassPerformanceHTML(cls,term,yr,todayStr,data)
     +buildPrintFooter()
     +'</div>';
 }
-
 function getSummaryTargetClass(role){
   if(role==='ct'){
     return getAllocatedClassForTeacher(CURRENT_TEACHER);
   }
   return document.getElementById('gClass').value;
 }
-
 function toggleSummaryPreview(role){
   var boxId=role==='ct'?'ctSummaryPreview':'adminSummaryPreview';
   var box=document.getElementById(boxId);
@@ -2182,7 +2130,6 @@ function toggleSummaryPreview(role){
   var data=computeSummaryDataForClass(cls);
   setTimeout(function(){drawGradeChartOnCanvas(document.getElementById(cid),data.gradeTotals);},40);
 }
-
 function printSummaryOfResults(role){
   var cls=getSummaryTargetClass(role);
   if(!cls)return showToast('No allocated class found.','err');
@@ -2201,7 +2148,6 @@ function printSummaryOfResults(role){
   window.onafterprint=cleanup;
   setTimeout(function(){window.print();},150);
 }
-
 function classNoticeKey(cls){return safeK(document.getElementById('gYear').value)+'|'+safeK(cls);}
 function sendClassNotice(){
   var ctCls=getAllocatedClassForTeacher(CURRENT_TEACHER);
@@ -2253,7 +2199,6 @@ function renderClassNoticeBoard(cls){
     return h;
   }).join('');
 }
-
 function sendNotice(){if(!isAnyAdminRole())return showToast('Admin only','err');var txt=document.getElementById('noticeText').value.trim();if(!txt)return showToast('Type message first','err');NOTICES.unshift({id:Date.now(),from:'Admin',text:txt,time:new Date().toLocaleString(),replies:[]});document.getElementById('noticeText').value='';saveNotices();renderNoticeAdmin();showToast('Notice sent to all teachers.','ok');}
 function replyNotice(id,isAdmin){var inputId=(isAdmin?'adminReply':'teacherReply')+id;var txt=document.getElementById(inputId).value.trim();if(!txt)return showToast('Type reply first','err');var n=null;for(var i=0;i<NOTICES.length;i++){if(NOTICES[i].id===id)n=NOTICES[i];}if(!n)return;var who=isAdmin?'Admin':(CURRENT_TEACHER?CURRENT_TEACHER.name:'Teacher');n.replies.push({from:who,text:txt,time:new Date().toLocaleString()});saveNotices();if(isAdmin)renderNoticeAdmin();else renderNoticeTeacher();}
 function deleteNotice(id){if(!isAnyAdminRole())return showToast('Admin only','err');if(!confirm('Delete this notice?'))return;NOTICES=NOTICES.filter(function(x){return x.id!==id;});saveNotices();renderNoticeAdmin();}
@@ -2262,7 +2207,6 @@ function renderNoticeAdmin(){var el=document.getElementById('adminNoticeList');i
 function renderNoticeTeacher(){var el=document.getElementById('teacherNoticeList');if(!el)return;if(!NOTICES.length){el.innerHTML='<p style="color:#64748b">No notices from Admin yet.</p>';return;}el.innerHTML=NOTICES.map(function(n){return noticeHTML(n,false);}).join('');}
 function gradeFor(total){if(total>=80)return['A','Exceptional'];if(total>=70)return['B','Outstanding'];if(total>=50)return['C','Satisfactory'];if(total>=40)return['D','Basic'];return['E','Elementary'];}
 function triggerPrint(html){var pa=document.getElementById('printArea');pa.innerHTML=html;pa.classList.remove('hidden');var cleanup=function(){pa.classList.add('hidden');window.onafterprint=null;};window.onafterprint=cleanup;setTimeout(function(){window.print();},120);}
-
 function buildBroadTableHTML(cls){
   var st=getStudentsForClass(cls);
   if(!st.length)return '<p>No students in '+escHtml(cls)+'.</p>';
@@ -2295,7 +2239,6 @@ function printBroadSheet(){
   var sub=document.getElementById('gYear').value+' • '+cls+' • '+getDisplayTerm();
   triggerPrint('<div>'+buildPrintHeader('BROAD SHEET',sub)+buildBroadTableHTML(cls)+buildPrintFooter()+'</div>');
 }
-
 function downloadTeacherMarksPDF(){
   var subj=document.getElementById('tSubject').value;
   var st=getEligibleStudents(subj);
@@ -2317,7 +2260,6 @@ function downloadTeacherMarksPDF(){
   html+='</table>'+buildPrintFooter()+'</div>';
   triggerPrint(html);
 }
-
 function downloadCTPayPDF(){
   var ctCls=getAllocatedClassForTeacher(CURRENT_TEACHER);
   if(!ctCls)return showToast('No allocated class found.','err');
@@ -2335,16 +2277,13 @@ function downloadCTPayPDF(){
   html+='</table>'+buildPrintFooter()+'</div>';
   triggerPrint(html);
 }
-
 function getAutoRemarks(avg){if(avg==='')return{ct:'Very few learning outcomes achieved.',ht:'Try very hard next time; weak results.'};var v=Number(avg);if(v<40)return{ct:'Very few learning outcomes achieved.',ht:'Try very hard next time; weak results.'};if(v<60)return{ct:'Done fairly well this term, with a few learning outcomes achieved.',ht:'Increase your effort and improve on weaker areas.'};if(v<70)return{ct:'Done well this term, with many learning outcomes achieved.',ht:'Good results, but aim higher than this next time.'};if(v<80)return{ct:'Done very well this term, with most learning outcomes achieved.',ht:'Very good results; don’t relax.'};return{ct:'Done excellently well this term, with all learning outcomes achieved.',ht:'Excellent results; don’t relax.'};}
-
 function buildReportHTML(sel,ranksMap){return buildReportHTMLForClass(document.getElementById('gClass').value,sel,ranksMap,document.getElementById('nextBegins').value,document.getElementById('nextEnds').value);}
 function buildMidtermHalfHTML(sel,ranksMap){return buildMidtermHalfHTMLForClass(document.getElementById('gClass').value,sel,ranksMap,document.getElementById('nextBegins').value,document.getElementById('nextEnds').value);}
 function buildMidtermPages(){var cls=document.getElementById('gClass').value;var ranked=getSortedRankedStudentsForClass(cls);var ordered=ranked.sortedNames;var ranks=ranked.ranks;var html='';for(var i=0;i<ordered.length;i+=2){html+='<div class="mid-page">'+buildMidtermHalfHTML(ordered[i],ranks)+'<div class="cut-line"><span>✂️</span></div>'+(ordered[i+1]?buildMidtermHalfHTML(ordered[i+1],ranks):'<div class="mid-half"></div>')+'</div>';}return html;}
 function renderReportPreview(){var box=document.getElementById('reportPreview');if(!box)return;if(!box.classList.contains('hidden')){closeReportPreview('reportPreview');return;}var cls=document.getElementById('gClass').value;var st=getStudents(),sel=document.getElementById('reportStudent').value,idx=st.indexOf(sel);if(idx<0)return showToast('Select student first','err');var ranks=getClassRankings(cls);var rawHtml=(termType()==='SINGLE_20' ? '<div style="width:210mm;border:1px solid #ddd;margin:8px auto">'+buildMidtermHalfHTML(sel,ranks)+'</div>' : buildReportHTML(sel,ranks));box.innerHTML=wrapPreviewWithCloseBar('reportPreview',sel,rawHtml);box.classList.remove('hidden');}
 function printOneReport(){var cls=document.getElementById('gClass').value;var st=getStudents(),sel=document.getElementById('reportStudent').value,idx=st.indexOf(sel);if(idx<0)return showToast('Select student first','err');var ranks=getClassRankings(cls);closeReportPreview('reportPreview');triggerPrint(termType()==='SINGLE_20' ? '<div style="width:210mm">'+buildMidtermHalfHTML(sel,ranks)+'</div>' : buildReportHTML(sel,ranks));}
 function printAllReports(){var cls=document.getElementById('gClass').value;if(!getStudents().length)return showToast('No students in this class','err');var ranked=getSortedRankedStudentsForClass(cls);var ordered=ranked.sortedNames;var ranks=ranked.ranks;closeReportPreview('reportPreview');triggerPrint(termType()==='SINGLE_20' ? buildMidtermPages() : ordered.map(function(n){return buildReportHTML(n,ranks);}).join(''));}
-
 function getSubjectMarkForExport(yr,cls,trm,stu,subj){
   var marks=DB[safeK(yr)+'|'+safeK(cls)+'|'+safeK(trm)+'|'+subj+'|marks']||{};
   var m=marks[stu]||{};
@@ -2360,22 +2299,18 @@ function getSubjectMarkForExport(yr,cls,trm,stu,subj){
   }
   return '';
 }
-
 function buildClassMarksheetRows(yr,cls,trm){
   var stKey=safeK(yr)+'|'+safeK(cls)+'|students';
   var pKey=safeK(yr)+'|'+safeK(cls)+'|pay';
   var students=Array.isArray(DB[stKey])?DB[stKey]:[];
   var payMap=DB[pKey]||{};
-
   var header=['No.','Student Name','Pay Code','Fees Bal'].concat(SUBJECTS).concat(['Average']);
   var rows=[header];
-
   students.forEach(function(stu,idx){
     var p=payMap[stu]||{};
     var subjScores=SUBJECTS.map(function(subj){
       return getSubjectMarkForExport(yr,cls,trm,stu,subj);
     });
-
     var sum=0;
     var count=0;
     SUBJECTS.forEach(function(subj,sIdx){
@@ -2389,7 +2324,6 @@ function buildClassMarksheetRows(yr,cls,trm){
       }
     });
     var avg=count>0?Number((sum/count).toFixed(2)):0;
-
     rows.push([
       idx+1,
       stu,
@@ -2397,10 +2331,8 @@ function buildClassMarksheetRows(yr,cls,trm){
       p.bal||''
     ].concat(subjScores).concat([avg]));
   });
-
   return rows;
 }
-
 function exportBackup(){
   if(!isAnyAdminRole())return showToast('Admin only','err');
   if(typeof XLSX==='undefined'){
@@ -2410,31 +2342,26 @@ function exportBackup(){
   var wb=XLSX.utils.book_new();
   var yr=document.getElementById('gYear').value||currentYear();
   var trm=document.getElementById('gTerm').value||'END OF TERM ONE';
-
   CLASS_KEYS.forEach(function(cls){
     var classRows=buildClassMarksheetRows(yr,cls,trm);
     var ws=XLSX.utils.aoa_to_sheet(classRows);
     XLSX.utils.book_append_sheet(wb,ws,cls);
   });
-
   var teacherRows=[['No.','Teacher Name','Login Email','Assigned Class & Subject']];
   TEACHERS.forEach(function(t,i){
     var pairsStr=teacherPairs(t).map(function(p){return p.cls+' - '+p.subj;}).join(', ');
     teacherRows.push([i+1,t.name||'',t.email||'',pairsStr]);
   });
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(teacherRows),'Teachers');
-
   var ctRows=[['Class','Allocated Class Teacher']];
   CLASS_KEYS.forEach(function(c){
     ctRows.push([c,CLASS_TEACHERS[ctKey(c)]||'']);
   });
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ctRows),'ClassTeachers');
-
   XLSX.writeFile(wb,'AMEGA_MARKSHEETS_'+yr+'_'+safeK(trm)+'_'+new Date().toISOString().slice(0,10)+'.xlsx');
   recordAudit('Exported Excel Backup',yr+' '+trm);
   showToast('Excel backup downloaded with each class in its own marksheet sheet.','ok');
 }
-
 function exportJsonBackup(){
   if(!isAnyAdminRole())return showToast('Admin only','err');
   ensureClassTeacherStore();
@@ -2461,43 +2388,34 @@ function exportJsonBackup(){
   recordAudit('Exported JSON Backup','Full snapshot downloaded');
   showToast('Full JSON backup downloaded.','ok');
 }
-
 function importBackup(){if(!isAnyAdminRole())return showToast('Admin only','err');var f=document.getElementById('backupFile').files[0];if(!f)return showToast('Select backup .json file first','err');if(!confirm('Restoring a JSON backup will overwrite current portal data. Continue?'))return;var r=new FileReader();r.onload=function(e){try{var d=JSON.parse(e.target.result);if(d.DB)DB=d.DB;if(d.ADMINS)ADMINS=d.ADMINS;if(d.TEACHERS)TEACHERS=d.TEACHERS;if(d.CLASS_TEACHERS)CLASS_TEACHERS=d.CLASS_TEACHERS;if(d.NOTICES)NOTICES=d.NOTICES;if(d.CLASS_NOTICES)CLASS_NOTICES=d.CLASS_NOTICES;if(d.MATERIALS)MATERIALS=d.MATERIALS;if(Array.isArray(d.AUDIT_LOG))AUDIT_LOG=d.AUDIT_LOG;ensureClassTeacherStore();recordAudit('Restored JSON Backup','File: '+f.name);cacheLocal();if(CLOUD_READY&&cloudRef){SUPPRESS_REMOTE=true;cloudRef.set({DB:DB,ADMINS:ADMINS,TEACHERS:TEACHERS,CLASS_TEACHERS:CLASS_TEACHERS,NOTICES:NOTICES,CLASS_NOTICES:CLASS_NOTICES,MATERIALS:MATERIALS,AUDIT_LOG:AUDIT_LOG}).then(function(){SUPPRESS_REMOTE=false;renderAdmin();showToast('Backup restored to Cloud!','ok');}).catch(function(err){SUPPRESS_REMOTE=false;showToast('Restore failed: '+err.message,'err');});}else{renderAdmin();showToast('Backup restored locally!','ok');}}catch(err){showToast('Invalid backup JSON file','err');}};r.readAsText(f);}
-
 function purgeOldYearFromDB(){
   if(!isAnyAdminRole())return showToast('Admin only','err');
   var inp=document.getElementById('archiveYearInput');
   var yr=inp?inp.value.trim():'';
   var currentYr=(document.getElementById('gYear')&&document.getElementById('gYear').value.trim())||currentYear();
-
   if(!yr||!/^\d{4}$/.test(yr)){
     return showToast('Enter a valid 4-digit year (e.g. 2025).','err');
   }
   if(yr===currentYr){
     return showToast('Cannot delete the active selected year ('+currentYr+'). Change Year first if needed.','err');
   }
-
   var prefix=safeK(yr)+'|';
   var keysToDelete=Object.keys(DB||{}).filter(function(k){
     return k.indexOf(prefix)===0;
   });
-
   if(!keysToDelete.length){
     return showToast('No database records found for year '+yr+'.','err');
   }
-
   if(!confirm(
     'Have you already downloaded your JSON & Excel backups?\n\n' +
     'This will permanently remove ' + keysToDelete.length + ' database entries for year ' + yr + ' from Cloud.'
   ))return;
-
   keysToDelete.forEach(function(k){
     delete DB[k];
   });
-
   cacheLocal();
   recordAudit('Purged Old Year Data','Removed '+keysToDelete.length+' keys for year '+yr);
-
   if(CLOUD_READY&&cloudRef&&CURRENT_USER){
     SUPPRESS_REMOTE=true;
     setCloudStatus('wait','⏳ Updating Cloud database...');
@@ -2515,17 +2433,14 @@ function purgeOldYearFromDB(){
     renderAdmin();
     showToast('Cleared '+keysToDelete.length+' local entries for year '+yr+'.','ok');
   }
-
   if(inp)inp.value='';
 }
-
 var savedSetup=null;try{savedSetup=JSON.parse(localStorage.getItem('AMEGA_SETUP')||'null');}catch(e){}
 if(savedSetup){document.getElementById('gYear').value=savedSetup.y;document.getElementById('gClass').value=savedSetup.c;}
 if(!document.getElementById('gYear').value)document.getElementById('gYear').value=currentYear();
 updateTerms();
 if(savedSetup&&savedSetup.t){var gt=document.getElementById('gTerm');for(var i=0;i<gt.options.length;i++){if(gt.options[i].value===savedSetup.t){gt.value=savedSetup.t;updateMockTitleBox();break;}}}
 document.getElementById('testBtn').innerText='🔒 Auth Gate Ready';
-
 var firebaseConfig={
   apiKey:"AIzaSyDXTAVtNBAslub8A5RK3yIf8GzWO3wffuA",
   authDomain:"amega-e0285.firebaseapp.com",
@@ -2546,7 +2461,6 @@ function saveTeachers(){cacheLocal();if(!CLOUD_READY||!cloudRef||!CURRENT_USER)r
 function saveClassTeachers(){ensureClassTeacherStore();cacheLocal();if(!CLOUD_READY||!cloudRef||!CURRENT_USER)return;SUPPRESS_REMOTE=true;cloudRef.child('CLASS_TEACHERS').set(CLASS_TEACHERS).then(function(){setTimeout(function(){SUPPRESS_REMOTE=false;},450);}).catch(function(e){SUPPRESS_REMOTE=false;setCloudStatus('err','❌ Class teacher sync error: '+e.message);});}
 function saveNotices(){cacheLocal();if(!CLOUD_READY||!cloudRef||!CURRENT_USER)return;SUPPRESS_REMOTE=true;cloudRef.child('NOTICES').set(NOTICES).then(function(){setTimeout(function(){SUPPRESS_REMOTE=false;},450);}).catch(function(){SUPPRESS_REMOTE=false;});}
 function saveClassNotices(){cacheLocal();if(!CLOUD_READY||!cloudRef||!CURRENT_USER)return;SUPPRESS_REMOTE=true;cloudRef.child('CLASS_NOTICES').set(CLASS_NOTICES).then(function(){setTimeout(function(){SUPPRESS_REMOTE=false;},450);}).catch(function(){SUPPRESS_REMOTE=false;});}
-
 function applyCloudSnapshot(d){
   DB=d.DB||{};
   ADMINS=d.ADMINS||{};
@@ -2560,7 +2474,6 @@ function applyCloudSnapshot(d){
   cacheLocal();
   updateMarkLockUI();
 }
-
 function manualSyncNow(){
   if(!cloudRef||!CURRENT_USER){showToast('Sign in first to sync with Cloud.','err');return;}
   setCloudStatus('wait','⏳ Refreshing from Cloud...');
@@ -2575,7 +2488,6 @@ function manualSyncNow(){
     showToast('Could not reach Cloud','err');
   });
 }
-
 function loadCloudAfterSignIn(user){
   if(!cloudRef){
     setCloudStatus('err','❌ Cloud script blocked - Check internet');
@@ -2592,7 +2504,6 @@ function loadCloudAfterSignIn(user){
     CLOUD_READY=true;
     setCloudStatus('ok','☁️ Securely Connected ('+(user.email||user.uid)+')');
     routeAuthenticatedUser(user);
-
     if(!CLOUD_LISTENER_ATTACHED){
       CLOUD_LISTENER_ATTACHED=true;
       cloudRef.on("value",function(s){
@@ -2610,7 +2521,6 @@ function loadCloudAfterSignIn(user){
     logout(true);
   });
 }
-
 if(typeof firebase!=='undefined'&&firebase.auth){
   firebase.auth().onAuthStateChanged(function(user){
     if(user){
@@ -2623,12 +2533,10 @@ if(typeof firebase!=='undefined'&&firebase.auth){
     }
   });
 }
-
 var deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;var btn=document.getElementById('installAppBtn');if(btn)btn.classList.remove('hidden');});
 function installPWA(){if(!deferredPrompt)return showToast('Tap browser menu (⋮) -> Install App / Add to Home Screen','ok');deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;var btn=document.getElementById('installAppBtn');if(btn)btn.classList.add('hidden');});}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
-
 function saveMaterials(){cacheLocal();if(CLOUD_READY&&cloudRef&&CURRENT_USER){SUPPRESS_REMOTE=true;cloudRef.child('MATERIALS').set(MATERIALS).then(function(){setTimeout(function(){SUPPRESS_REMOTE=false;},450);}).catch(function(){SUPPRESS_REMOTE=false;});}}
 function uploadFileMaterial(){var title=document.getElementById('uploadMatTitle').value.trim();var fileInp=document.getElementById('uploadMatFile');var file=fileInp.files[0];if(!title)return showToast('Enter a Document Title first.','err');if(!file)return showToast('Pick a PDF, Word, or Text file first.','err');if(file.size>2*1024*1024)return showToast('File too large! Max 2 MB.','err');var btn=document.getElementById('uploadMatBtn');btn.disabled=true;btn.innerText='Uploading...';var reader=new FileReader();reader.onload=function(e){var item={id:Date.now(),kind:'file',title:title,fileName:file.name,fileType:file.type,fileData:e.target.result,classLevel:document.getElementById('gClass').value,subject:document.getElementById('tSubject')?document.getElementById('tSubject').value:'',author:CURRENT_TEACHER?CURRENT_TEACHER.name:'Admin',date:new Date().toLocaleDateString()};MATERIALS.unshift(item);saveMaterials();recordAudit('Uploaded Library File',title+' ('+file.name+')');document.getElementById('uploadMatTitle').value='';fileInp.value='';btn.disabled=false;btn.innerText='UPLOAD FILE TO SCHOOL LIBRARY';renderMaterialsList();showToast('File uploaded and shared!','ok');};reader.readAsDataURL(file);}
 function renderMaterialsList(){var q1=document.getElementById('searchMaterials')?document.getElementById('searchMaterials').value.trim().toLowerCase():'';var filtered=MATERIALS.filter(function(m){if(!q1)return true;return (m.title+' '+m.subject+' '+m.classLevel+' '+m.author).toLowerCase().indexOf(q1)>=0;});var html=filtered.length?filtered.map(function(m){var realIdx=MATERIALS.indexOf(m);var badge='<span class="badge-mid">FILE ('+escHtml(m.fileName||'Document')+')</span>';var actions='<a href="'+escHtml(m.fileData)+'" download="'+escHtml(m.fileName||'document')+'" class="btn small inline-btn" style="text-decoration:none;display:inline-block">DOWNLOAD FILE</a>';return '<div class="notice"><b>'+escHtml(m.title)+'</b> '+badge+'<br><small>Class: <b>'+escHtml(m.classLevel)+'</b> | Subject: <b>'+escHtml(m.subject)+'</b> | By: <b>'+escHtml(m.author)+'</b> ('+escHtml(m.date)+')</small><br><div style="margin-top:6px">'+actions+' <span class="del" onclick="deleteMaterial('+realIdx+')">DELETE</span></div></div>';}).join(''):'<p style="color:#64748b">No shared files yet. Upload a document above!</p>';var tBox=document.getElementById('materialsListArea');if(tBox)tBox.innerHTML=html;}
