@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+</html><!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -77,6 +77,7 @@ td input{margin:0;padding:7px;font-size:14px}
 .print-brand-axada{width:64px;height:38px;object-fit:contain}
 .print-brand-footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #94a3b8;padding-top:6px;margin-top:10px;font-size:11px;color:#334155}
 .sum-sheet{background:#fff;color:#0f172a;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-family:Arial,Helvetica,sans-serif}
+.sum-page-break{page-break-before:always;break-before:page;margin-top:16px}
 .sum-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 @media(max-width:720px){.sum-grid-2{grid-template-columns:1fr}}
 .sum-box{border:1px solid #64748b;padding:8px;border-radius:6px;background:#fff}
@@ -103,6 +104,8 @@ td input{margin:0;padding:7px;font-size:14px}
   #printArea table{border-collapse:collapse}
   #printArea>table{width:100%}
   #printArea>table th,#printArea>table td{border:1px solid #000;padding:5px;text-align:left;font-size:12px}
+  #printArea .sum-sheet{border:none;padding:6mm}
+  #printArea .sum-page-break{page-break-before:always!important;break-before:page!important;margin-top:0;padding-top:6mm}
   #printArea .sum-sheet table th,#printArea .sum-sheet table td{border:1px solid #475569;padding:3px 4px;font-size:10px;text-align:center}
   #printArea .sum-sheet .gen-perf-tbl th,#printArea .sum-sheet .gen-perf-tbl td{border:1px solid #475569;padding:2px 3px;font-size:8.5px;text-align:center}
   #printArea .sum-sheet .gen-perf-tbl td.stu-col{text-align:left}
@@ -305,7 +308,7 @@ td input{margin:0;padding:7px;font-size:14px}
     <button class="btn small" onclick="renderReportPreview()">PREVIEW SELECTED REPORT BELOW</button>
     <div id="reportPreview" class="hidden" style="overflow-x:auto"></div>
     <hr>
-    <h4>📈 Summary of Results (Grades Table, Graph, Best/Worst 5 Subjects, Top/Last 10 Students &amp; General Class Performance)</h4>
+    <h4>📈 Summary of Results (Grades Table, Graph, Best/Worst 5 Subjects, Top/Last 10 Students &amp; Class Performance Sheet)</h4>
     <label>Prepared By (Optional)</label>
     <input id="adminSumPreparedBy" placeholder="e.g. Director of Studies / Admin">
     <label>DOS Comment (Optional)</label>
@@ -425,7 +428,7 @@ td input{margin:0;padding:7px;font-size:14px}
       <button type="button" class="btn small" onclick="renderCTReportPreview()">PREVIEW SELECTED REPORT BELOW</button>
       <div id="ctReportPreview" class="hidden" style="overflow-x:auto"></div>
       <hr>
-      <h5>📈 Summary of Results (Grades Table, Graph, Best/Worst 5 Subjects, Top/Last 10 Students &amp; General Class Performance)</h5>
+      <h5>📈 Summary of Results (Grades Table, Graph, Best/Worst 5 Subjects, Top/Last 10 Students &amp; Class Performance Sheet)</h5>
       <label>Prepared By (Optional)</label>
       <input id="ctSumPreparedBy" placeholder="Defaults to your Class Teacher name">
       <label>DOS Comment (Optional)</label>
@@ -1618,7 +1621,7 @@ function saveOptionalAllocation(){
   candidateMap[subj]={mode:mode,students:chosen};
   var isUpperClass=(ctCls==='S.3'||ctCls==='S.4');
   var isLowerClass=(ctCls==='S.1'||ctCls==='S.2');
-  var minTotalSubjects=COMPULSORY_SUBJECTS.length+1; // 7 compulsory + at least 1 optional = 8 subjects
+  var minTotalSubjects=COMPULSORY_SUBJECTS.length+1;
   var underMinStudents=[];
   var overLimit=[];
   st.forEach(function(studentName){
@@ -1821,6 +1824,7 @@ function buildMidtermHalfHTMLForClass(cls,sel,ranksMap,beginsVal,endsVal){
   var yr=document.getElementById('gYear').value;
   var title=cls+' '+term+' ASSESSMENT REPORT CARD-'+yr;
   var rows='';
+  var tt=termTypeForClass(cls);
   var ORDER=['ENG','MTC','PHY','BIO','CHEM','GEO','HIST','ENT','AGRIC','CRE','ICT','ART','KISW','PE','LIT','LANG'];
   ORDER.forEach(function(s){
     var info=SUBJ_INFO[s];
@@ -1932,10 +1936,13 @@ function computeSummaryDataForClass(cls){
       var t=totalForClass(cls,stu,s);
       subjGrades[s]=t!==''?gradeFor(Number(t))[0]:'';
     });
+    var avgNum=computeStudentAverageForClass(cls,stu);
+    var avgGrade=gradeFor(avgNum)[0];
     return{
       name:stu,
       rank:rankInfo.ranks[stu],
-      avg:computeStudentAverageForClass(cls,stu),
+      avg:avgNum,
+      avgGrade:avgGrade,
       counts:gCounts,
       subjGrades:subjGrades
     };
@@ -1974,6 +1981,9 @@ function formatGradeBreakdown(counts){
     if(counts[g]>0)parts.push(counts[g]+g);
   });
   return parts.length?parts.join(', '):'No grades';
+}
+function formatStudentRankSummary(st){
+  return st.rank+'. <b>'+escHtml(st.name)+'</b> - '+escHtml(formatGradeBreakdown(st.counts))+' ('+st.avg.toFixed(1)+'%, '+escHtml(st.avgGrade)+')';
 }
 function drawGradeChartOnCanvas(canvas,gradeTotals){
   if(!canvas)return;
@@ -2045,9 +2055,10 @@ function buildGeneralClassPerformanceHTML(cls,term,yr,todayStr,data){
         return '<tr><td>'+(idx+1)+'</td><td class="stu-col">'+escHtml(st.name)+'</td><td>'+st.counts.A+'</td><td>'+st.counts.B+'</td><td>'+st.counts.C+'</td><td>'+st.counts.D+'</td><td>'+st.counts.E+'</td>'+sCells+'</tr>';
       }).join('')
     : '<tr><td colspan="'+(7+SUBJECTS.length)+'">No students in class.</td></tr>';
-  return '<div class="gen-perf-wrap">'
-    +'<div style="text-align:center;margin-bottom:6px"><h4 style="margin:0;color:#1e3a8a;font-size:14px">AMEGA HIGH SCHOOL</h4><div style="font-size:12px;font-weight:bold;color:#0f172a">'+escHtml(cls)+' '+escHtml(term)+'-'+escHtml(yr)+' DETAILED SUMMARY OF RESULTS</div><div style="font-size:11px;color:#475569">Date: '+escHtml(todayStr)+'</div></div>'
+  return '<div class="gen-perf-wrap sum-page-break">'
+    +buildPrintHeader(cls+' '+term+'-'+yr+' CLASS PERFORMANCE SHEET','Date: '+todayStr+' | Students: '+data.studentsCount)
     +'<div style="overflow-x:auto"><table class="gen-perf-tbl"><tr><th>#</th><th>STUDENT NAME</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th>'+subjCols+'</tr>'+bodyRows+'</table></div>'
+    +buildPrintFooter()
     +'</div>';
 }
 function buildSummaryHTMLForClass(cls,preparedBy,dosComment,hmComment,canvasId){
@@ -2075,12 +2086,12 @@ function buildSummaryHTMLForClass(cls,preparedBy,dosComment,hmComment,canvasId){
     : '<div class="sum-line">No marks recorded yet.</div>';
   var best10Html=data.best10.length
     ? data.best10.map(function(st){
-        return '<div class="sum-line">'+st.rank+'. <b>'+escHtml(st.name)+'</b> - '+escHtml(formatGradeBreakdown(st.counts))+'</div>';
+        return '<div class="sum-line">'+formatStudentRankSummary(st)+'</div>';
       }).join('')
     : '<div class="sum-line">No students in class.</div>';
   var last10Html=data.last10.length
     ? data.last10.map(function(st){
-        return '<div class="sum-line">'+st.rank+'. <b>'+escHtml(st.name)+'</b> - '+escHtml(formatGradeBreakdown(st.counts))+'</div>';
+        return '<div class="sum-line">'+formatStudentRankSummary(st)+'</div>';
       }).join('')
     : '<div class="sum-line">No students in class.</div>';
   return '<div class="sum-sheet">'
@@ -2100,8 +2111,8 @@ function buildSummaryHTMLForClass(cls,preparedBy,dosComment,hmComment,canvasId){
     +'<div><b>DOS</b><br>Sign: ...........................<br>Date: ...........................</div>'
     +'<div><b>H/M</b><br>Sign: ...........................<br>Date: ...........................</div>'
     +'</div>'
-    +buildGeneralClassPerformanceHTML(cls,term,yr,todayStr,data)
     +buildPrintFooter()
+    +buildGeneralClassPerformanceHTML(cls,term,yr,todayStr,data)
     +'</div>';
 }
 function getSummaryTargetClass(role){
